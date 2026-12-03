@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الأرقام الكتابية (مستوى جامعي) | مسابقة العباقرة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-color: #050b14; 
+            --panel-color: rgba(15, 30, 54, 0.88); 
+            --gold: #f59e0b; 
+            --gold-light: #fde68a;
+            --white: #ffffff; 
+            --accent: #38bdf8; 
+            --purple-glow: rgba(168, 85, 247, 0.6);
+            --neon-blue: #0ea5e9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+
+        /* شبكة إضاءة خلفية متحركة */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 60%),
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 50px 50px, 50px 50px;
+            z-index: -3;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        /* خلفية متحركة بأسلوب عصري وأسطوري */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.45;
+            animation: floatOrb 10s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 450px;
+            height: 450px;
+            background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+            top: -150px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            bottom: -200px;
+            left: -150px;
+            animation-delay: -3s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, #059669, #34d399);
+            top: 35%;
+            left: 25%;
+            animation-delay: -6s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(60px, 40px) scale(1.15) rotate(180deg); }
+            100% { transform: translate(-50px, -50px) scale(0.95) rotate(360deg); }
+        }
+
+        /* الأرقام المتحركة في الخلفية */
+        .bg-number {
+            position: fixed;
+            color: rgba(255, 255, 255, 0.04);
+            font-weight: 900;
+            user-select: none;
+            pointer-events: none;
+            z-index: -1;
+            animation: floatNumber linear infinite;
+        }
+
+        @keyframes floatNumber {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1.3); opacity: 0; }
+        }
+
+        .floating-particle {
+            position: absolute;
+            background: radial-gradient(circle, var(--gold-light), transparent);
+            border-radius: 50%;
+            animation: riseParticle 6s infinite linear;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        @keyframes riseParticle {
+            0% { transform: translateY(105vh) scale(0.2); opacity: 0; }
+            50% { opacity: 0.9; filter: blur(1px); }
+            100% { transform: translateY(-15vh) scale(1.4); opacity: 0; }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            background: linear-gradient(to right, #fde68a, #f59e0b, #38bdf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(245, 158, 11, 0.4);
+            animation: titlePulse 3s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            letter-spacing: 1px;
+        }
+
+        @keyframes titlePulse {
+            0% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 10px rgba(245,158,11,0.3)); }
+            100% { transform: scale(1.04) translateY(-3px); filter: drop-shadow(0 0 25px rgba(56,189,248,0.6)); }
+        }
+
+        .grid-container { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 18px; 
+            width: 100%; 
+            max-width: 900px; 
+            margin-top: 10px;
+            z-index: 2;
+        }
+
+        .q-btn { 
+            background: linear-gradient(145deg, rgba(30, 58, 138, 0.75), rgba(15, 23, 42, 0.92)); 
+            border: 2px solid rgba(245, 158, 11, 0.5); 
+            color: white; 
+            padding: 24px 10px; 
+            border-radius: 20px; 
+            font-size: 1.6rem;
+            font-weight: 900; 
+            cursor: pointer; 
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .q-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.6s;
+            transform: skewX(-25deg);
+        }
+
+        .q-btn:hover::before {
+            left: 140%;
+        }
+
+        .q-btn:hover { 
+            background: linear-gradient(145deg, #f59e0b, #d97706); 
+            color: #050b14; 
+            transform: translateY(-8px) scale(1.08) rotateX(5deg);
+            box-shadow: 0 20px 35px rgba(245, 158, 11, 0.5), 0 0 20px rgba(56, 189, 248, 0.5);
+            border-color: #ffffff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .q-btn:active {
+            transform: scale(0.95);
+        }
+
+        .q-btn.chosen { 
+            background: linear-gradient(135deg, #1e293b, #0f172a); 
+            border-color: #475569;
+            color: #64748b;
+            opacity: 0.5; 
+            cursor: not-allowed; 
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        #display-area { 
+            background: var(--panel-color); 
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px; 
+            border-radius: 30px; 
+            border: 2px solid rgba(245, 158, 11, 0.6); 
+            text-align: center; 
+            width: 90%; 
+            max-width: 700px; 
+            margin-top: 20px; 
+            display: none; 
+            z-index: 2;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 40px rgba(168, 85, 247, 0.2), inset 0 1px 1px rgba(255,255,255,0.1);
+            animation: modalPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.7) rotateX(-15deg); filter: blur(10px); }
+            100% { opacity: 1; transform: scale(1) rotateX(0); filter: blur(0); }
+        }
+
+        #q-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            color: var(--gold-light);
+            line-height: 1.5;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            animation: textGlow 2s infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 2px 10px rgba(245,158,11,0.3); }
+            100% { text-shadow: 0 0 20px rgba(253,230,138,0.7), 0 0 30px rgba(56,189,248,0.4); }
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .action-chip-btn {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border: 1px solid #38bdf8;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 15px rgba(2, 132, 199, 0.4);
+        }
+
+        .action-chip-btn:hover {
+            background: #38bdf8;
+            color: #050b14;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.6);
+        }
+
+        #options-container {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 15px;
+        }
+
+        #options-container.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .option-btn { 
+            display: block; 
+            width: 100%; 
+            padding: 18px; 
+            margin: 14px 0; 
+            background: rgba(255, 255, 255, 0.05); 
+            border: 2px solid rgba(245, 158, 11, 0.35); 
+            color: white; 
+            border-radius: 16px; 
+            cursor: pointer; 
+            font-size: 1.25rem; 
+            font-weight: 700;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .option-btn:hover { 
+            background: rgba(245, 158, 11, 0.25); 
+            color: var(--white); 
+            border-color: var(--gold);
+            transform: translateX(-5px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+        }
+
+        .correct { 
+            background: linear-gradient(135deg, #10b981, #059669) !important; 
+            border-color: #34d399 !important;
+            color: white !important;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6) !important;
+            animation: bounceBtn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .wrong { 
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important; 
+            border-color: #fca5a5 !important;
+            color: white !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6) !important;
+            animation: shakeBtn 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes bounceBtn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08) translateY(-5px); }
+        }
+
+        @keyframes shakeBtn {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-12px); }
+            40%, 80% { transform: translateX(12px); }
+        }
+
+        .back-btn { 
+            margin-top: 25px; 
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03)); 
+            border: 2px solid rgba(255,255,255,0.25); 
+            padding: 14px 28px; 
+            color: white; 
+            cursor: pointer; 
+            border-radius: 14px; 
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover { 
+            background: white; 
+            color: var(--bg-color); 
+            border-color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255,255,255,0.3);
+        }
+
+        .main-back-container {
+            margin-top: 25px;
+            z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            h1 { font-size: 2.2rem; }
+            .q-btn { padding: 18px 8px; font-size: 1.3rem; }
+            #display-area { padding: 25px; width: 95%; }
+            #q-text { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" style="position:fixed; top:20px; left:20px; z-index:9999; background:linear-gradient(135deg, #ef4444, #991b1b); color:#fff; border:2px solid #fca5a5; padding:12px 22px; border-radius:50px; font-weight:bold; font-size:16px; cursor:pointer; box-shadow:0 6px 20px rgba(239,68,68,0.5); transition: 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">🚨 صفارة</button>
+
+    <!-- الخلفية المتحركة والدوائر والأرقام العائمة -->
+    <div class="background-animation" id="bg-animation">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+    </div>
+
+    <h1>🔢 الأرقام الكتابية (جامعات)</h1>
+    <div class="grid-container" id="grid"></div>
+
+    <div id="display-area">
+        <h2 id="q-text"></h2>
+        
+        <div class="controls-row">
+            <button class="action-chip-btn" id="toggle-options-btn" onclick="toggleOptions()">اظهار الاختيارات 👁️</button>
+        </div>
+
+        <div id="options-container"></div>
+        
+        <button class="back-btn" onclick="hideQuestion()">العودة للأسئلة 🔙</button>
+    </div>
+
+    <div class="main-back-container">
+        <button class="back-btn" onclick="window.location.href='index.html'">العودة للقائمة الرئيسية 🏠</button>
+    </div>
+
+<script>
+    // مولد الأرقام والجزيئات العائمة الديناميكي في الخلفية
+    const bgAnimation = document.getElementById('bg-animation');
+    const bgNumbersList = ['24', '7', '144', '66', '40', '12', '120', '30', '969', '70', '27', '5000'];
+    
+    // إنشاء أرقام خلفية متحركة
+    for (let i = 0; i < 18; i++) {
+        const numElem = document.createElement('div');
+        numElem.className = 'bg-number';
+        numElem.innerText = bgNumbersList[Math.floor(Math.random() * bgNumbersList.length)];
+        numElem.style.left = `${Math.random() * 95}%`;
+        numElem.style.fontSize = `${Math.floor(Math.random() * 40) + 20}px`;
+        numElem.style.animationDuration = `${Math.random() * 8 + 6}s`;
+        numElem.style.animationDelay = `${Math.random() * 5}s`;
+        bgAnimation.appendChild(numElem);
+    }
+
+    // إنشاء جزيئات ذهبية متطايرة
+    for (let i = 0; i < 12; i++) {
+        const pElem = document.createElement('div');
+        pElem.className = 'floating-particle';
+        const size = Math.random() * 12 + 6;
+        pElem.style.width = `${size}px`;
+        pElem.style.height = `${size}px`;
+        pElem.style.left = `${Math.random() * 95}%`;
+        pElem.style.animationDuration = `${Math.random() * 5 + 4}s`;
+        pElem.style.animationDelay = `${Math.random() * 4}s`;
+        bgAnimation.appendChild(pElem);
+    }
+
+    // أسئلة الأرقام الكتابية بمستوى جامعي متقدم
+    const questions = [
+        { q: "كم كان عمر إبراهيم حين وُلِد إسحاق؟", opts: ["75 سنة", "86 سنة", "100 سنة"], correct: 2 },
+        { q: "كم عدد أصحاحات سفر الرؤيا؟", opts: ["21 أصحاحاً", "22 أصحاحاً", "24 أصحاحاً"], correct: 1 },
+        { q: "كم سنة حكم الملك سليمان على إسرائيل؟", opts: ["20 سنة", "40 سنة", "50 سنة"], correct: 1 },
+        { q: "كم كان عدد أبناء يسى (والد داود الملك) بحسب صموئيل الأول؟", opts: ["7 أبناء", "8 أبناء", "10 أبناء"], correct: 1 },
+        { q: "كم سنة قضاها بنو إسرائيل في سبي بابل؟", opts: ["50 سنة", "70 سنة", "100 سنة"], correct: 1 },
+        { q: "كم عدد الكراسي المحيطة بعرش الله في سفر الرؤيا؟", opts: ["12 كرسيًا", "24 كرسيًا", "7 كراسي"], correct: 1 },
+        { q: "كم عدد الكائنات الحية غير المحدودة (الحيوانات الأربعة) حول العرش في سفر الرؤيا؟", opts: ["3 كائنات", "4 كائنات", "7 كائنات"], correct: 1 },
+        { q: "كم عدد الختوم في سفر الرؤيا؟", opts: ["5 ختوم", "7 ختوم", "12 ختماً"], correct: 1 },
+        { q: "كم عدد الأبواق في سفر الرؤيا؟", opts: ["3 أبواق", "7 أبواق", "12 بوقاً"], correct: 1 },
+        { q: "كم عدد الجاموات (الكؤوس) في سفر الرؤيا؟", opts: ["5 جامات", "7 جامات", "10 جامات"], correct: 1 },
+        { q: "كم عدد الألف و مئة وأربعين (144 ألف) المختومين من كل سبط من أسباط إسرائيل؟", opts: ["10 آلاف من كل سبط", "12 ألفاً من كل سبط", "14 ألفاً من كل سبط"], correct: 1 },
+        { q: "كم سنة عاشها متوشالح أكبر المعمرين في الكتاب المقدس؟", opts: ["930 سنة", "969 سنة", "999 سنة"], correct: 1 },
+        { q: "كم عدد النفوس البشرية التي نُجيت داخل فلك نوح؟", opts: ["4 أشخاص", "8 أشخاص", "12 شخصاً"], correct: 1 },
+        { q: "كم كان عمر موسى النبي حين توفي على جبل نبو؟", opts: ["100 سنة", "110 سنة", "120 سنة"], correct: 2 },
+        { q: "كم عدد أسفار العهد الجديد في الكتاب المقدس؟", opts: ["24 سفراً", "27 سفراً", "39 سفراً"], correct: 1 },
+        { q: "كم بلغ عدد الرجال الذين أكلوا من معجزة الخمس خبزات والسمكتين (تقريبًا ودون النساء والأطفال)؟", opts: ["نحو 3000 رجل", "نحو 5000 رجل", "نحو 7000 رجل"], correct: 1 },
+        { q: "كم عدد من الفضة بيع بها السيد المسيح من قِبل يهوذا الإسخريوطي؟", opts: ["20 من الفضة", "30 من الفضة", "50 من الفضة"], correct: 1 },
+        { q: "كم مرة أُمِرنا أن نغفر لأخينا بحسب إجابة السيد المسيح لبطرس (سبع مرات أم كم)؟", opts: ["7 مرات", "70 مرة", "سبع مرات كسبعين مرة (70×7)"], correct: 2 },
+        { q: "كم عدد الأيام التي صامها موسى النبي على الجبل لتسلم لوحي الشريعة؟", opts: ["30 يوماً", "40 يوماً", "50 يوماً"], correct: 1 },
+        { q: "كم عدد أجيال الأنساب من إبراهيم حتى داود في إنجيل متى؟", opts: ["12 جيلاً", "14 جيلاً", "21 جيلاً"], correct: 1 }
+    ];
+
+    const grid = document.getElementById('grid');
+    let activeQuestionIndex = null;
+    let optionsVisible = false;
+    
+    questions.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-btn';
+        btn.innerText = i + 1;
+        
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            btn.style.transform = `translateY(-8px) scale(1.08) rotateX(${-y * 0.2}deg) rotateY(${x * 0.2}deg)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+            if (!btn.classList.contains('chosen')) {
+                btn.style.transform = 'translateY(0) scale(1) rotateX(0) rotateY(0)';
+            }
+        });
+        btn.onclick = () => showQuestion(i, btn);
+        grid.appendChild(btn);
+    });
+
+    function showQuestion(i, btn) {
+        activeQuestionIndex = i;
+        optionsVisible = false;
+        
+        document.getElementById('grid').style.display = 'none';
+        const displayArea = document.getElementById('display-area');
+        displayArea.style.display = 'block';
+        document.getElementById('q-text').innerText = questions[i].q;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        container.classList.remove('show');
+        
+        const toggleBtn = document.getElementById('toggle-options-btn');
+        toggleBtn.innerText = "اظهار الاختيارات 👁️";
+
+        questions[i].opts.forEach((opt, idx) => {
+            const opBtn = document.createElement('button');
+            opBtn.className = 'option-btn';
+            opBtn.innerText = opt;
+            opBtn.onclick = () => {
+                const allOpts = container.querySelectorAll('.option-btn');
+                allOpts.forEach(b => b.classList.remove('correct', 'wrong'));
+
+                if(idx === questions[i].correct) {
+                    opBtn.classList.add('correct');
+                } else {
+                    opBtn.classList.add('wrong');
+                    allOpts[questions[i].correct].classList.add('correct');
+                }
+            };
+            container.appendChild(opBtn);
+        });
+
+        btn.classList.add('chosen');
+    }
+
+    function toggleOptions() {
+        optionsVisible = !optionsVisible;
+        const container = document.getElementById('options-container');
+        const toggleBtn = document.getElementById('toggle-options-btn');
+
+        if(optionsVisible) {
+            container.classList.add('show');
+            toggleBtn.innerText = "إخفاء الاختيارات 🔒";
+        } else {
+            container.classList.remove('show');
+            toggleBtn.innerText = "اظهار الاختيارات 👁️";
+        }
+    }
+
+    function hideQuestion() {
+        document.getElementById('grid').style.display = 'grid';
+        document.getElementById('display-area').style.display = 'none';
+    }
+</script>
+</body>
+</html>

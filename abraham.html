@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حياة إبراهيم | مسابقة العباقرة - الإصدار الخرافي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-glow: rgba(59, 130, 246, 0.6);
+            --accent-cyan: #06b6d4;
+            --accent-blue: #3b82f6;
+            --glass-bg: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #030712;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Background / Cyberic Aurora Mesh */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Mouse Spotlight Effect */
+        .mouse-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(6, 182, 212, 0.05) 50%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Alert/Whistle Button */
+        .whistle-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .whistle-btn:hover {
+            transform: scale(1.1) rotate(-3deg);
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.9);
+        }
+
+        .whistle-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Header Styling */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #60a5fa, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* Grid System */
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+            width: 100%;
+            max-width: 950px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .num-btn {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            color: #ffffff;
+            border: 1.5px solid rgba(59, 130, 246, 0.4);
+            padding: 20px 15px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .num-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .num-btn:hover::before {
+            left: 100%;
+        }
+
+        .num-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            border-color: #38bdf8;
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.6);
+        }
+
+        .num-btn.answered {
+            background: rgba(51, 65, 85, 0.4);
+            border-color: rgba(100, 116, 139, 0.3);
+            color: rgba(255, 255, 255, 0.3);
+            opacity: 0.5;
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Card Overlay Modal */
+        .quiz-modal {
+            display: none;
+            width: 100%;
+            max-width: 850px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(59, 130, 246, 0.25);
+            animation: modalPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: rgba(30, 41, 59, 0.7);
+            color: #e2e8f0;
+            border: 1.5px solid rgba(59, 130, 246, 0.35);
+            padding: 16px 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(8px);
+        }
+
+        .option-btn:hover {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: #38bdf8;
+            padding-right: 32px;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transform: translateX(-4px);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #16a34a, #22c55e) !important;
+            color: #ffffff !important;
+            border-color: #4ade80 !important;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.7) !important;
+            transform: scale(1.02);
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+            color: #ffffff !important;
+            border-color: #f87171 !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.7) !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* General Buttons */
+        .action-btn {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #38bdf8;
+            border: 1.5px solid rgba(56, 189, 248, 0.5);
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: #60a5fa;
+            transform: scale(1.06);
+            box-shadow: 0 0 30px rgba(37, 99, 235, 0.6);
+        }
+
+        .footer-nav {
+            margin-top: auto;
+            padding-top: 30px;
+            animation: fadeInUp 0.8s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Keyframes & Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @media (max-width: 640px) {
+            .numbers-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+            .header h1 { font-size: 1.8rem; }
+            .question-text { font-size: 1.2rem; }
+            .num-btn { font-size: 1.1rem; padding: 15px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Canvas for Interactive Cyber-Nebula Mesh -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="mouse-glow" id="mouseGlow"></div>
+
+    <button class="whistle-btn" onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()">
+        🚨 صفارة
+    </button>
+
+    <div class="header">
+        <h1>📜 حياة إبراهيم</h1>
+    </div>
+
+    <!-- Grid View -->
+    <div class="numbers-grid" id="grid"></div>
+
+    <!-- Question Modal -->
+    <div class="quiz-modal" id="quizModal">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-container" id="optionsContainer"></div>
+        <div style="text-align: center;">
+            <button class="action-btn" onclick="closeModal()">🔙 العودة للأسئلة</button>
+        </div>
+    </div>
+
+    <!-- Back to Main -->
+    <div class="footer-nav" id="footerNav">
+        <button class="action-btn" onclick="location.href='index.html'">🏠 العودة للقائمة الرئيسية</button>
+    </div>
+
+    <script>
+        // Interactive Mouse Glow Follower
+        const mouseGlow = document.getElementById('mouseGlow');
+        window.addEventListener('mousemove', (e) => {
+            mouseGlow.style.left = e.clientX + 'px';
+            mouseGlow.style.top = e.clientY + 'px';
+        });
+
+        // 3D Cyberic/Nebula Particle & Wave Canvas Background Engine
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = (Math.random() - 0.5) * 0.8;
+                this.size = Math.random() * 2 + 1;
+                this.alpha = Math.random() * 0.6 + 0.2;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(56, 189, 248, ${this.alpha})`;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#06b6d4';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        for (let i = 0; i < 70; i++) particles.push(new Particle());
+
+        let time = 0;
+        function animateBackground() {
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.25)';
+            ctx.fillRect(0, 0, width, height);
+            time += 0.008;
+
+            // Draw glowing dynamic cyber waves
+            ctx.save();
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = i === 0 ? 'rgba(59, 130, 246, 0.15)' : i === 1 ? 'rgba(6, 182, 212, 0.12)' : 'rgba(168, 85, 247, 0.1)';
+                ctx.lineWidth = 2;
+                for (let x = 0; x < width; x += 40) {
+                    let y = height * 0.5 + Math.sin(x * 0.002 + time + i * 2) * 120 + Math.cos(x * 0.004 - time) * 60;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Update & Connect Particles
+            particles.forEach((p, idx) => {
+                p.update();
+                p.draw();
+                for (let j = idx + 1; j < particles.length; j++) {
+                    let dx = particles[j].x - p.x;
+                    let dy = particles[j].y - p.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 * (1 - dist / 130)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(animateBackground);
+        }
+        animateBackground();
+
+        // Quiz Logic Data & Functions
+        const questions = [
+            { q: 'ما معنى اسم "أبرام" الذي كان يلقب به إبراهيم في بداية قصته؟', options: ['أ) الأب لأمم كثيرة', 'ب) الأب الرفيع أو المكرَّم', 'ج) خليل الله', 'د) صديق الرب'], correct: 1 },
+            { q: 'تغير اسم "أبرام" إلى "إبراهيم" ليرتبط بـ:', options: ['أ) ترك أرضه', 'ب) وعد الله له بأن يكون أبًا لجمهور من الأمم', 'ج) بنائه للمذبح الأول', 'د) خروجه من مصر'], correct: 1 },
+            { q: 'لقب "خليل الله" يعني أن إبراهيم كان:', options: ['أ) خاضعًا ومطيعًا للرب', 'ب) يشفع للناس أمام الله', 'ج) صديق الله القريب منه والذي يسير في شركة معه', 'د) الأب الجسدي لكل المؤمنين'], correct: 2 },
+            { q: 'ما اللقب الذي يُشير إلى أن إبراهيم كان يصلي من أجل الناس ويشفع لهم أمام الله؟', options: ['أ) عبد الله', 'ب) نبي', 'ج) أبو المؤمنين', 'د) أب لجمهور من الأمم'], correct: 1 },
+            { q: 'كم عدد المذابح التي بناها إبراهيم وفق الترتيب الزمني المذكور؟', options: ['أ) 3 مذابح', 'ب) 4 مذابح', 'ج) 5 مذابح', 'د) 7 مذابح'], correct: 2 },
+            { q: 'أين بنى إبراهيم المذبح الأول في رحلته؟', options: ['أ) بيت إيل', 'ب) شكيم', 'ج) حبرون', 'د) جبل المُرِيّا'], correct: 1 },
+            { q: 'يشير مذبح "شكيم" إلى:', options: ['أ) الرجوع إلى الله بعد التجربة', 'ب) بداية علاقة إبراهيم مع الله في أرض الموعد', 'ج) الطاعة الكاملة والإيمان', 'د) الثقة في وعد الله وترك الاختيار له'], correct: 1 },
+            { q: 'سبب بناء مذبح "بيت إيل عند الرجوع" هو:', options: ['أ) امتثال أمر الله بتقديم إسحاق', 'ب) انفصاله عن لوط', 'ج) عودته من مصر إلى المكان الذي صنع فيه المذبح أولاً', 'د) ظهور الله له لأول مرة'], correct: 2 },
+            { q: 'بنى إبراهيم مذبح حبرون (بلوطات ممرا) بعد موقف مهم وهو:', options: ['أ) نزهة الجوع في مصر', 'ب) انفصاله عن لوط وتجديد الله وَعْدَه له بالنسل والأرض', 'ج) ولادة إسحاق', 'د) انتصاره في حرب الملوك'], correct: 1 },
+            { q: 'يشير مذبح "جبل المُرِيّا" إلى:', options: ['أ) العبادة العلنية أمام الناس', 'ب) الرجوع إلى الله بعد الخوف', 'ج) الطاعة الكاملة والإيمان وتدبير الله البديل', 'د) الاستقرار المؤقت في الطريق'], correct: 2 },
+            { q: 'أين ولد إبراهيم ونشأ؟', options: ['أ) حاران في تركيا', 'ب) أور الكلدانيين في العراق', 'ج) شكيم في فلسطين', 'د) جرار'], correct: 1 },
+            { q: 'في أي مدينة مات "تارح" وبدأ الله دعوته لإبراهيم؟', options: ['أ) أور الكلدانيين', 'ب) حاران (تركيا)', 'ج) مصر', 'د) حبرون'], correct: 1 },
+            { q: 'ما سبب نزول إبراهيم إلى مصر في المحطة الخامسة من رحلته؟', options: ['أ) إنقاذ لوط من الملوك', 'ب) بناء مذبح جديد', 'ج) بسبب المجاعة', 'د) لعقد عهد سلام مع أبي مالك'], correct: 2 },
+            { q: 'في منطقة "دان" (شمال إسرائيل)، قام إبراهيم بـ:', options: ['أ) غرس شجرة هناك', 'ب) محاربة الملوك لإنقاذ لوط', 'ج) دفن سارة في مغارة المَكْفِيلة', 'د) تقديم إسحاق ذبيحة'], correct: 1 },
+            { q: 'ما الموقف الذي حدث لإبراهيم في منطقتي "جرار" و"بئر سبع"؟', options: ['أ) بناء أول مذبح للرب', 'ب) حدوث موقف مع أبي مالك وعقد عهد سلام معه وغرس شجرة', 'ج) بداية رحلته من أور الكلدانيين', 'د) تقديم إسحاق كاختبار للإيمان'], correct: 1 },
+            { q: 'المكان الذي قَدّم فيه إبراهيمُ إسحاقَ في أعظم اختبار للإيمان هو:', options: ['أ) بئر سبع', 'ب) جبل المُرِيّا (القدس)', 'ج) حاران', 'د) شكيم'], correct: 1 },
+            { q: 'أين دُفنت سارة ودُفن إبراهيم بعد موته؟', options: ['أ) في بيت إيل', 'ب) في مغارة المَكْفِيلة بحبرون', 'ج) في أور الكلدانيين', 'د) في بئر سبع'], correct: 1 },
+            { q: 'استمرت رحلة إبراهيم (إيمان وطاعة ووعد) أكثر من:', options: ['أ) 10 سنوات', 'ب) 20 سنة', 'ج) 40 سنة', 'د) 70 سنة'], correct: 2 },
+            { q: 'إجمالي مسافة الرحلة التي قطعها إبراهيم كانت أكثر من:', options: ['أ) 1000 كم تقريبًا', 'ب) 2000 كم تقريبًا', 'ج) 3000 كم تقريبًا', 'د) 5000 كم تقريبًا'], correct: 2 },
+            { q: 'الخلاصة المستفادة من مذابح إبراهيم أن العبادة ليست مكانًا فقط، بل:', options: ['أ) تقديم الذبائح المادية باستمرار', 'ب) قلبٌ يثق ويطيع', 'ج) كثرة الرحلات والتنقل', 'د) بناء المباني الضخمة'], correct: 1 }
+        ];
+
+        let currentActiveBtn = null;
+
+        function initGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            questions.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.innerText = idx + 1;
+                btn.style.animation = `fadeInUp 0.5s ease-out ${idx * 0.03}s backwards`;
+                btn.onclick = () => openQuestion(idx, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openQuestion(index, btnElement) {
+            currentActiveBtn = btnElement;
+            const qData = questions[index];
+            document.getElementById('questionText').innerText = qData.q;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            qData.options.forEach((opt, optIndex) => {
+                const optBtn = document.createElement('button');
+                optBtn.className = 'option-btn';
+                optBtn.innerText = opt;
+                optBtn.onclick = () => checkAnswer(optIndex, qData.correct, optBtn);
+                optionsContainer.appendChild(optBtn);
+            });
+
+            document.getElementById('grid').style.display = 'none';
+            document.getElementById('footerNav').style.display = 'none';
+            document.getElementById('quizModal').style.display = 'block';
+        }
+
+        function checkAnswer(selectedIndex, correctIndex, btnElement) {
+            const allOptions = document.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+            } else {
+                btnElement.classList.add('wrong');
+                allOptions[correctIndex].classList.add('correct');
+            }
+
+            if (currentActiveBtn) {
+                currentActiveBtn.classList.add('answered');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('quizModal').style.display = 'none';
+            document.getElementById('grid').style.display = 'grid';
+            document.getElementById('footerNav').style.display = 'block';
+        }
+
+        initGrid();
+    </script>
+</body>
+</html>

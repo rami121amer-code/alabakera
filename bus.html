@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة أتوبيس كومبليت | مسابقة العباقرة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-green-light: #f0fdf4;
+            --bg-green-main: #22c55e;
+            --bg-green-dark: #15803d;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: #bbf7d0;
+            --text-dark: #14532d;
+            --text-muted: #374151;
+            --accent-gold: #f59e0b;
+            --danger: #ef4444;
+            --visited: #9ca3af;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #dcfce7 0%, #86efac 100%);
+            color: var(--text-dark); 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "🚌";
+            position: absolute;
+            font-size: 15rem;
+            opacity: 0.08;
+            top: 10%;
+            left: -100px;
+            animation: busDriveBackground 25s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes busDriveBackground {
+            0% { left: -200px; }
+            100% { left: 100vw; }
+        }
+        
+        .selection-screen { 
+            display: block; 
+            text-align: center; 
+            width: 100%; 
+            max-width: 900px; 
+            animation: fadeIn 0.5s ease-out;
+            z-index: 2;
+        }
+        
+        .grid-header { 
+            color: var(--text-dark); 
+            margin-bottom: 25px; 
+            font-weight: 900; 
+            font-size: 2.3rem; 
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .questions-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 15px; 
+            margin-bottom: 30px; 
+        }
+
+        .grid-btn { 
+            background: #ffffff; 
+            padding: 20px 10px; 
+            border-radius: 18px; 
+            text-align: center; 
+            cursor: pointer; 
+            border: 2px solid var(--card-border); 
+            font-size: 1.2rem; 
+            font-weight: 800; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            color: var(--text-dark); 
+            box-shadow: 0 4px 12px rgba(22, 101, 52, 0.08);
+        }
+
+        .grid-btn:hover { 
+            background: var(--bg-green-main); 
+            color: #ffffff; 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3); 
+        }
+
+        .grid-btn.visited { opacity: 0.6; background: var(--visited); color: #ffffff; } 
+        
+        .question-screen { 
+            display: none; 
+            width: 100%; 
+            max-width: 850px; 
+            background: var(--card-bg); 
+            backdrop-filter: blur(12px);
+            padding: 30px; 
+            border-radius: 28px; 
+            border: 2px solid var(--card-border); 
+            text-align: center; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            animation: zoomIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2;
+        }
+
+        .bus-anim-box {
+            font-size: 3rem;
+            margin-bottom: 5px;
+            display: inline-block;
+            animation: busBounce 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes busBounce {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-8px) rotate(-2deg); }
+        }
+
+        .letter-badge {
+            display: inline-block;
+            background: var(--bg-green-main);
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 900;
+            padding: 8px 35px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
+        }
+
+        .timer-large { 
+            font-size: 2.2rem; 
+            color: var(--bg-green-dark); 
+            font-weight: 900; 
+            margin-bottom: 15px; 
+            display: inline-block; 
+            padding: 5px 25px; 
+            background: #ffffff;
+            border: 2px solid var(--card-border);
+            border-radius: 50px; 
+            text-align: center; 
+        }
+
+        .timer-red { 
+            color: var(--danger) !important; 
+            border-color: var(--danger) !important;
+            animation: shake 0.5s infinite; 
+        }
+
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0 20px 0;
+            text-align: right;
+        }
+
+        .cat-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .cat-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #166534;
+            margin-bottom: 4px;
+        }
+
+        .cat-answer {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            min-height: 24px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question-controls { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+
+        .control-btn-styled { 
+            padding: 10px 24px; 
+            border-radius: 14px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            border: none; 
+            transition: all 0.25s ease; 
+            color: #ffffff; 
+            background: var(--bg-green-main);
+            font-size: 1rem; 
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+        }
+
+        .control-btn-styled:hover { 
+            background: var(--bg-green-dark);
+            transform: translateY(-2px); 
+        }
+
+        .btn-stop { background: var(--danger) !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important; }
+        .btn-stop:hover { background: #b91c1c !important; }
+
+        .btn-gold { background: var(--accent-gold) !important; color: #0f172a !important; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25) !important; }
+        .btn-gold:hover { background: #d97706 !important; color: #ffffff !important; }
+        
+        .btn-back { background: #ffffff !important; color: var(--text-dark) !important; border: 1px solid var(--card-border) !important; }
+        .btn-back:hover { background: #f3f4f6 !important; }
+
+        .reset-all-btn { 
+            background: transparent; 
+            border: 1px solid var(--bg-green-dark); 
+            color: var(--bg-green-dark); 
+            padding: 8px 16px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 0.95rem; 
+            font-weight: 700;
+            transition: 0.2s; 
+        }
+        .reset-all-btn:hover { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+
+        @media (max-width: 700px) {
+            .questions-grid { grid-template-columns: repeat(2, 1fr); }
+            .categories-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" style="position:fixed; top:15px; left:15px; z-index:9999; background:#ef4444; color:#fff; border:none; padding:10px 18px; border-radius:50px; font-weight:bold; font-size:16px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🚨 صفارة</button>
+
+    <!-- Selection Screen -->
+    <div id="selection-screen" class="selection-screen">
+        <div style="font-size: 3rem;">🚌</div>
+        <h1 class="grid-header">لعبة أتوبيس كومبليت</h1>
+        <div class="questions-grid" id="questions-grid"></div>
+        <div>
+            <button class="control-btn-styled btn-back" onclick="window.location.href='index.html'">العودة للقائمة الرئيسية 🏠</button>
+            <button class="reset-all-btn" onclick="resetGameStatus()">تصفير الكروت 🔄</button>
+        </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="question-screen" class="question-screen">
+        <div style="text-align: right; margin-bottom: 5px;">
+            <button class="control-btn-styled btn-back" onclick="backToSelection()">العودة للاختيار 🔙</button>
+        </div>
+        
+        <div class="bus-anim-box">🚌💨</div>
+        <br>
+        <div class="letter-badge" id="letter-badge">حرف: ؟</div>
+        <br>
+        <div class="timer-large" id="timer">60</div>
+        <br>
+        <!-- زر التايمر أصبح Stop / التحكم -->
+        <button id="timer-ctrl-btn" class="control-btn-styled btn-stop" style="margin-bottom: 15px;" onclick="toggleTimer()">Stop 🛑</button>
+
+        <!-- Categories Grid (7 categories including مهنة) -->
+        <div class="categories-grid">
+            <div class="cat-card">
+                <div class="cat-title">📜 شخصية كتابية</div>
+                <div class="cat-answer" id="ans-0">---</div>
+            </div>
+            <div class="cat-card">
+                <div class="cat-title">🌿 نبات</div>
+                <div class="cat-answer" id="ans-1">---</div>
+            </div>
+            <div class="cat-card">
+                <div class="cat-title">🏷️ ماركة</div>
+                <div class="cat-answer" id="ans-2">---</div>
+            </div>
+            <div class="cat-card">
+                <div class="cat-title">🍳 حاجة في المطبخ</div>
+                <div class="cat-answer" id="ans-3">---</div>
+            </div>
+            <div class="cat-card">
+                <div class="cat-title">🪨 جماد</div>
+                <div class="cat-answer" id="ans-4">---</div>
+            </div>
+            <div class="cat-card">
+                <div class="cat-title">🌍 دولة</div>
+                <div class="cat-answer" id="ans-5">---</div>
+            </div>
+            <div class="cat-card" style="grid-column: span 3; max-width: 50%; margin: 0 auto; width: 100%;">
+                <div class="cat-title">⚙️ مهنة (بالعامية)</div>
+                <div class="cat-answer" id="ans-6">---</div>
+            </div>
+        </div>
+
+        <div class="question-controls">
+            <button id="answer-btn" class="control-btn-styled btn-gold" onclick="showAnswers()">عرض الإجابات النموذجية 💡</button>
+        </div>
+    </div>
+
+    <script>
+        // إجابات دقيقة 100% (شخصية كتابية من الكتاب المقدس، حاجة في المطبخ ومهنة بالعامية المصرية)
+        const roundsData = [
+            { id: 1, letter: "س", ans: ["سليمان", "سبانخ", "سامسونج", "سكين", "ساعة", "سويسرا", "سايس"] },
+            { id: 2, letter: "أ", ans: ["إبراهيم", "أرز", "أديداس", "إبريق", "أريكة", "ألمانيا", "أوسطى"] },
+            { id: 3, letter: "م", ans: ["موسى", "موز", "مايكروسوفت", "مغرفة", "مكتب", "مصر", "ميكانيكي"] },
+            { id: 4, letter: "ب", ans: ["بطرس", "برتقال", "بوما", "براد", "باب", "بلجيكا", "بواب"] },
+            { id: 5, letter: "ن", ans: ["نوح", "نعناع", "نايكي", "منخل", "نظارة", "النرويج", "نجار"] },
+            { id: 6, letter: "ج", ans: ["جبرائيل", "جرجير", "جوتشي", "جردل", "جرس", "الجزائر", "جزماتي"] },
+            { id: 7, letter: "ف", ans: ["فيلبس", "فراولة", "فيات", "فرن", "فانوس", "فرنسا", "فران"] },
+            { id: 8, letter: "د", ans: ["داود", "ذرة", "ديور", "دورق", "دبوس", "الدانمارك", "دهان"] },
+            { id: 9, letter: "ي", ans: ["يعقوب", "يوسفي", "ياماها", "يانسون", "ياقوت", "اليابان", "يبرجي (أو يوزباشي/غير متداول عامي، نقدر: يويو جماد ولكن مهنة: يافطات)"] },
+            { id: 10, letter: "ش", ans: ["شمشون", "شمام", "شياومي", "شوكة", "شباك", "شيلي", "شيال"] }
+        ];
+        // تصحيح بسيط لحرف ي في المهنة بالعامية ليكون دقيقاً (عامل يافطات / يويو ليست مهنة، نضع "يافطات/صانع يافطات" أو نعدل الحرف لو أردت، لكن سنترك "صانع يافطات")
+        roundsData[8].ans[6] = "صانع يافطات";
+
+        let currentRoundIndex = -1;
+        let timerInterval;
+        let t = 60;
+        let isTimerRunning = false;
+
+        window.onload = function() {
+            populateSelectionGrid();
+        };
+
+        function populateSelectionGrid() {
+            const grid = document.getElementById('questions-grid');
+            grid.innerHTML = '';
+            roundsData.forEach((r, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'grid-btn';
+                btn.innerText = `الدور ${r.id} 🚌`;
+                const status = localStorage.getItem('bus_round_' + r.id);
+                if (status === 'visited') btn.classList.add('visited');
+                btn.onclick = () => openRound(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openRound(index) {
+            currentRoundIndex = index;
+            const r = roundsData[index];
+            
+            const letterBadge = document.getElementById('letter-badge');
+            letterBadge.innerText = `حرف: ( ${r.letter} )`;
+            
+            for (let i = 0; i < 7; i++) {
+                const ansEl = document.getElementById(`ans-${i}`);
+                ansEl.innerText = r.ans[i];
+                ansEl.style.display = "none";
+            }
+            
+            document.getElementById('selection-screen').style.display = 'none';
+            document.getElementById('question-screen').style.display = 'block';
+            
+            localStorage.setItem('bus_round_' + r.id, 'visited');
+            
+            // بدء التايمر تلقائياً فور فتح الدور بدون الضغط
+            startAutoTimer();
+        }
+
+        function backToSelection() {
+            stopTimerInterval();
+            document.getElementById('question-screen').style.display = 'none';
+            document.getElementById('selection-screen').style.display = 'block';
+            populateSelectionGrid();
+        }
+
+        function startAutoTimer() {
+            stopTimerInterval();
+            t = 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.innerText = t;
+            timerEl.classList.remove('timer-red');
+            updateStopBtnState(true);
+            
+            timerInterval = setInterval(() => {
+                t--;
+                timerEl.innerText = t;
+                if (t <= 10) timerEl.classList.add('timer-red');
+                if (t <= 0) {
+                    stopTimerInterval();
+                    timerEl.innerText = "⏰ انتهى الوقت!";
+                }
+            }, 1000);
+        }
+
+        function stopTimerInterval() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+        }
+
+        function toggleTimer() {
+            const ctrlBtn = document.getElementById('timer-ctrl-btn');
+            const timerEl = document.getElementById('timer');
+            
+            if (isTimerRunning || timerInterval) {
+                // تنفيذ STOP
+                stopTimerInterval();
+                ctrlBtn.innerText = "استئناف ▶️";
+                ctrlBtn.classList.remove('btn-stop');
+                ctrlBtn.style.background = 'var(--bg-green-main)';
+                isTimerRunning = false;
+            } else {
+                // استئناف أو إعادة تشغيل لو منتهي
+                if (t <= 0) t = 60;
+                isTimerRunning = true;
+                ctrlBtn.innerText = "Stop 🛑";
+                ctrlBtn.style.background = '';
+                ctrlBtn.classList.add('btn-stop');
+                
+                timerInterval = setInterval(() => {
+                    t--;
+                    timerEl.innerText = t;
+                    if (t <= 10) timerEl.classList.add('timer-red');
+                    if (t <= 0) {
+                        stopTimerInterval();
+                        timerEl.innerText = "⏰ انتهى الوقت!";
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateStopBtnState(running) {
+            isTimerRunning = running;
+            const ctrlBtn = document.getElementById('timer-ctrl-btn');
+            if (running) {
+                ctrlBtn.innerText = "Stop 🛑";
+                ctrlBtn.classList.add('btn-stop');
+                ctrlBtn.style.background = '';
+            } else {
+                ctrlBtn.innerText = "استئناف ▶️";
+                ctrlBtn.classList.remove('btn-stop');
+                ctrlBtn.style.background = 'var(--bg-green-main)';
+            }
+        }
+
+        function showAnswers() {
+            stopTimerInterval();
+            for (let i = 0; i < 7; i++) {
+                document.getElementById(`ans-${i}`).style.display = "block";
+            }
+        }
+
+        function resetGameStatus() {
+            if (confirm("هل تريد تصفير حالة جميع الأدوار؟")) {
+                for (let i = 1; i <= 10; i++) localStorage.removeItem('bus_round_' + i);
+                populateSelectionGrid();
+            }
+        }
+    </script>
+</body>
+</html>

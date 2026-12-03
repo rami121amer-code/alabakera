@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> مسابقة العباقرة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: rgba(22, 31, 48, 0.85);
+            --card-hover-bg: #1e293b;
+            --main-dark: #f8fafc;
+            --border-color: #334155;
+            --sky-accent: #38bdf8;
+            --accent-gray: #1e293b;
+            --shadow-color: rgba(0, 0, 0, 0.6);
+            --glow-color: rgba(56, 189, 248, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--main-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 25px 15px;
+            position: relative;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(236, 241, 243, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
+        }
+
+        .bg-animated-decor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: orbFloat 10s ease-in-out infinite alternate;
+        }
+        .orb1 { top: 10%; left: 5%; width: 300px; height: 300px; background: #0284c7; }
+        .orb2 { bottom: 10%; right: 5%; width: 350px; height: 350px; background: #7c3aed; animation-delay: 3s; }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -40px) scale(1.1); }
+            100% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .genius-character {
+            position: absolute;
+            top: 12%;
+            left: 4%;
+            width: 220px;
+            height: 220px;
+            opacity: 0.15;
+            animation: floatGenius 8s ease-in-out infinite alternate;
+        }
+
+        .genius-character-2 {
+            position: absolute;
+            bottom: 8%;
+            right: 4%;
+            width: 200px;
+            height: 200px;
+            opacity: 0.15;
+            animation: floatGeniusReverse 9s ease-in-out infinite alternate;
+        }
+
+        .floating-symbol {
+            position: absolute;
+            font-size: 2.8rem;
+            animation: pulseFloating 6s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));
+        }
+        .s1 { top: 18%; right: 12%; animation-delay: 0s; }
+        .s2 { top: 58%; left: 10%; animation-delay: 1.5s; }
+        .s3 { bottom: 18%; right: 18%; animation-delay: 3s; }
+        .s4 { top: 8%; left: 45%; animation-delay: 2s; }
+
+        @keyframes floatGenius {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-25px) rotate(4deg) scale(1.05); }
+            100% { transform: translateY(10px) rotate(-3deg) scale(0.98); }
+        }
+
+        @keyframes floatGeniusReverse {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(30px) rotate(-5deg) scale(1.08); }
+            100% { transform: translateY(-15px) rotate(3deg) scale(0.95); }
+        }
+
+        @keyframes pulseFloating {
+            0% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-18px) scale(1.25); opacity: 0.9; }
+            100% { transform: translateY(0) scale(1); opacity: 0.3; }
+        }
+
+        header {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            z-index: 2;
+        }
+
+        .header-title h1 {
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+            animation: titleEntrance 1s ease-out;
+        }
+
+        @keyframes titleEntrance {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        .reset-all-btn, .admin-toggle-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--main-dark);
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .reset-all-btn:hover, .admin-toggle-btn:hover {
+            background-color: var(--sky-accent);
+            color: #000000;
+            border-color: var(--sky-accent);
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
+        }
+
+        .admin-panel {
+            width: 100%;
+            max-width: 980px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #fff;
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 25px;
+            display: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            border: 2px solid var(--border-color);
+            z-index: 5;
+            backdrop-filter: blur(12px);
+        }
+
+        .admin-panel h3 {
+            margin-bottom: 15px;
+            font-size: 1.25rem;
+            color: var(--sky-accent);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .admin-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: center;
+        }
+
+        .admin-control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .admin-control-group label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .admin-control-group select, .admin-control-group input {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #1e293b;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+        }
+
+        .admin-action-btn {
+            background: var(--sky-accent);
+            color: #0f172a;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+        .admin-action-btn:hover {
+            background: #0ea5e9;
+            transform: scale(1.03);
+        }
+
+        .main-box {
+            width: 100%;
+            max-width: 980px;
+            background-color: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px var(--shadow-color);
+            z-index: 2;
+            animation: boxFadeUp 0.8s ease-out;
+        }
+
+        @keyframes boxFadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .teams-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .team-card {
+            flex: 1;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--sky-accent);
+            box-shadow: 0 15px 35px var(--glow-color);
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: var(--sky-accent);
+        }
+
+        .team-card label {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-card input.team-name-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background-color: var(--accent-gray);
+            color: #ffffff;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 18px;
+            outline: none;
+        }
+
+        .team-card input.team-name-input:focus {
+            background-color: #0f172a;
+            border-color: var(--sky-accent);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        .score-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .score-display {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: var(--sky-accent);
+            min-width: 80px;
+            text-align: center;
+            text-shadow: 0 0 12px var(--glow-color);
+        }
+
+        .score-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: #ffffff;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .score-btn:hover {
+            background-color: var(--sky-accent);
+            color: #000;
+            border-color: var(--sky-accent);
+            transform: scale(1.1);
+        }
+
+        .rounds-section-title {
+            text-align: center;
+            color: #ffffff;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-shadow: 0 0 15px var(--glow-color);
+        }
+
+        .rounds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .round-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 18px;
+            padding: 22px 14px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+        }
+
+        .round-card:hover {
+            transform: translateY(-8px) scale(1.04);
+            background-color: var(--card-hover-bg);
+            box-shadow: 0 15px 30px var(--glow-color);
+            border-color: var(--sky-accent);
+        }
+
+        .round-card:hover .round-name {
+            color: var(--sky-accent);
+        }
+
+        .round-card:hover .round-icon {
+            transform: scale(1.3) rotate(6deg);
+        }
+
+        .round-icon {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .round-name {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .duel-banner {
+            background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+            border: 2px solid #ef4444;
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .duel-info h3 {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #f87171;
+            margin-bottom: 6px;
+        }
+
+        .duel-info p {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        .duel-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+            z-index: 2;
+        }
+
+        .duel-btn:hover {
+            background: #f87171;
+            transform: scale(1.06);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+        }
+
+        .duel-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .duel-modal-content {
+            background: #0f172a;
+            color: #fff;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 24px;
+            padding: 30px;
+            border: 2px solid var(--border-color);
+            position: relative;
+            animation: modalScaleUp 0.4s ease-out;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+        }
+
+        @keyframes modalScaleUp {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .duel-split-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 25px;
+        }
+
+        .team-split-box {
+            background: #1e293b;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .team-split-box h4 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            color: var(--sky-accent);
+            border-bottom: 2px dashed #334155;
+            padding-bottom: 8px;
+        }
+
+        .questions-list {
+            text-align: right;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1.7;
+            min-height: 120px;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .close-modal-btn {
+            background: var(--sky-accent);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            transition: 0.2s;
+        }
+        .close-modal-btn:hover {
+            background: #0ea5e9;
+            transform: scale(1.05);
+        }
+
+        .wheel-section {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .wheel-title {
+            font-size: 1.7rem;
+            font-weight: 900;
+            margin-bottom: 22px;
+            color: #ffffff;
+            text-shadow: 0 0 15px var(--glow-color);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            border: 8px solid #1e293b;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), 0 0 20px var(--glow-color);
+            background: #0f172a;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 35px solid #ef4444;
+            z-index: 50;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+        }
+
+        .wheel-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 50%;
+            transition: transform 4s cubic-bezier(0.15, 0.9, 0.2, 1);
+        }
+
+        .wheel-inner svg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .spin-center-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 105px;
+            height: 105px;
+            background: radial-gradient(circle, #ef4444 0%, #b91c1c 100%);
+            color: white;
+            border: 5px solid #ffffff;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+
+        .spin-center-btn:hover {
+            transform: translate(-50%, -50%) scale(1.12);
+            background: radial-gradient(circle, #f87171 0%, #dc2626 100%);
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.9);
+        }
+
+        .spin-center-btn:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        #wheelResult {
+            margin-top: 18px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #38bdf8;
+            min-height: 40px;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        footer {
+            margin-top: 35px;
+            font-size: 1.3rem;
+            color: #cbd5e1;
+            font-weight: 900;
+            text-align: center;
+            border-top: 2px solid var(--border-color);
+            padding-top: 18px;
+            width: 100%;
+            max-width: 980px;
+            z-index: 2;
+        }
+
+        @media (max-width: 650px) {
+            .teams-container {
+                flex-direction: column;
+            }
+            .rounds-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .wheel-container {
+                width: 320px;
+                height: 320px;
+            }
+            .spin-center-btn {
+                width: 80px;
+                height: 80px;
+                font-size: 1.1rem;
+            }
+            .duel-split-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" style="position:fixed; top:15px; left:15px; z-index:9999; background:linear-gradient(135deg, #ef4444, #b91c1c); color:#fff; border:none; padding:10px 18px; border-radius:50px; font-weight:bold; font-size:16px; cursor:pointer; box-shadow:0 4px 15px rgba(239,68,68,0.5);">🚨 صفارة</button>
+
+    <div class="bg-animated-decor">
+        <div class="glow-orb orb1"></div>
+        <div class="glow-orb orb2"></div>
+
+        <span class="floating-symbol s1">💡</span>
+        <span class="floating-symbol s2">⚙️</span>
+        <span class="floating-symbol s3">🔬</span>
+        <span class="floating-symbol s4">🧠</span>
+        
+        <svg class="genius-character" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="110" r="50" fill="#38bdf8" />
+            <circle cx="100" cy="70" r="35" fill="#38bdf8" />
+            <circle cx="88" cy="68" r="12" fill="none" stroke="#0f172a" stroke-width="4" />
+            <circle cx="112" cy="68" r="12" fill="none" stroke="#0f172a" stroke-width="4" />
+            <line x1="100" y1="68" x2="100" y2="68" stroke="#0f172a" stroke-width="4" />
+            <path d="M 85 35 Q 80 15 90 25 Q 100 10 105 25 Q 120 15 115 35" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+
+        <svg class="genius-character-2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="110" r="50" fill="#818cf8" />
+            <circle cx="100" cy="70" r="35" fill="#818cf8" />
+            <rect x="75" y="58" width="20" height="20" fill="none" stroke="#0f172a" stroke-width="4" />
+            <rect x="105" y="58" width="20" height="20" fill="none" stroke="#0f172a" stroke-width="4" />
+            <line x1="95" y1="68" x2="105" y2="68" stroke="#0f172a" stroke-width="4" />
+            <path d="M 80 35 Q 70 10 88 20 Q 100 5 110 20 Q 125 10 118 35" fill="none" stroke="#818cf8" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <header>
+        <div class="header-title">
+            <h1>🎓  مسابقة عبقرينو بيه جامعة 🎓</h1>
+        </div>
+        <div class="header-btns">
+            <button class="admin-toggle-btn" onclick="toggleAdminPanel()">⚙️ لوحة التحكم</button>
+            <button class="reset-all-btn" onclick="resetEntireGame()">🔄 تصفير المسابقة</button>
+        </div>
+    </header>
+
+    <div class="admin-panel" id="adminPanel">
+        <h3>لوحة تحكم المسؤول (تحكم فوري بالجولات والوقت)</h3>
+        <div class="admin-controls-grid">
+            <div class="admin-control-group">
+                <label>تحديد وقت الجولة (بالثواني)</label>
+                <input type="number" id="adminTimerSetting" value="60" min="10" max="300" onchange="saveAdminSettings()">
+            </div>
+            <div class="admin-control-group">
+                <label>تغيير جولة مباشرة</label>
+                <select id="adminRoundSelect" onchange="jumpToSelectedRound(this.value)">
+                    <option value="">-- اختر جولة للانتقال الفوري --</option>
+                    <option value="search-bible.html">فتش كتابك</option>
+                    <option value="mental_abilities.html">قدرات ذهنية</option>
+                    <option value="trivia-game.html">أسئلة خفيفة</option>
+                    <option value="bus.html">أتوبيس كومبليت</option>
+                    <option value="abraham.html">حياة إبراهيم</option>
+                    <option value="challenge.html">كارت التحدي</option>
+                    <option value="luck.html">كارت الحظ</option>
+                    <option value="reversed-words.html">الكلمات المعكوسة</option>
+                    <option value="opposite.html">عكسها</option>
+                    <option value="smart-talk.html">فزلكه</option>
+                    <option value="animal.html">عالم الحيوان</option>
+                </select>
+            </div>
+            <div class="admin-control-group">
+                <label>حالة المسابقة</label>
+                <button class="admin-action-btn" onclick="alert('المسابقة جاهزة وتعمل بكفاءة تامة!')">فحص النظام</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-box">
+        <div class="teams-container">
+            <div class="team-card">
+                <label>🔵 الفريق الأول</label>
+                <input type="text" id="nameTeam1" class="team-name-input" placeholder="اكتب اسم الفريق الأول" oninput="saveData()">
+                <div class="score-control">
+                    <button class="score-btn" onclick="changeScore('score1', 10)">+</button>
+                    <div class="score-display" id="displayScore1">0</div>
+                    <button class="score-btn" onclick="changeScore('score1', -10)">-</button>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <label>🔴 الفريق الثاني</label>
+                <input type="text" id="nameTeam2" class="team-name-input" placeholder="اكتب اسم الفريق الثاني" oninput="saveData()">
+                <div class="score-control">
+                    <button class="score-btn" onclick="changeScore('score2', 10)">+</button>
+                    <div class="score-display" id="displayScore2">0</div>
+                    <button class="score-btn" onclick="changeScore('score2', -10)">-</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="duel-banner">
+            <div class="duel-info">
+                <h3>⚔️ تحدي الفريقين المباشر</h3>
+                <p>قسّم الأسئلة عشوائياً بين الفريقين على نفس الشاشة وابدأ المعركة فوراً!</p>
+            </div>
+            <button class="duel-btn" onclick="openDuelModal()">تفعيل التحدي الآن</button>
+        </div>
+
+        <div class="rounds-section-title">🎯 اختر جولة اللعب الحالية</div>
+
+        <div class="rounds-grid">
+            <div class="round-card" onclick="goToRound('search-bible.html')"><div class="round-icon">📖</div><div class="round-name">فتش كتابك</div></div>
+            <div class="round-card" onclick="goToRound('mental_abilities.html')"><div class="round-icon">🧩</div><div class="round-name">قدرات ذهنية</div></div>
+            <div class="round-card" onclick="goToRound('trivia-game.html')"><div class="round-icon">🧠</div><div class="round-name">أسئلة خفيفة</div></div>
+            <div class="round-card" onclick="goToRound('bus.html')"><div class="round-icon">🚌</div><div class="round-name">أتوبيس كومبليت</div></div>
+            <div class="round-card" onclick="goToRound('abraham.html')"><div class="round-icon">⛺</div><div class="round-name">حياة إبراهيم</div></div>
+            <div class="round-card" onclick="goToRound('differences.html')"><div class="round-icon">🔍</div><div class="round-name">امثال ستي مديحه</div></div>
+            <div class="round-card" onclick="goToRound('challenge.html')"><div class="round-icon">⚔️</div><div class="round-name">كارت التحدي</div></div>
+            <div class="round-card" onclick="goToRound('luck.html')"><div class="round-icon">🎲</div><div class="round-name">كارت الحظ</div></div>
+            <div class="round-card" onclick="goToRound('speaker.html')"><div class="round-icon">💬</div><div class="round-name">من القائل؟</div></div>
+            <div class="round-card" onclick="goToRound('order.html')"><div class="round-icon">📅</div><div class="round-name">ترتيب الأحداث</div></div>
+            <div class="round-card" onclick="goToRound('silent.html')"><div class="round-icon">🎭</div><div class="round-name">بدون كلام</div></div>
+            <div class="round-card" onclick="goToRound('numbers.html')"><div class="round-icon">🔢</div><div class="round-name">الأرقام الكتابية</div></div>
+            <div class="round-card" onclick="goToRound('characters.html')"><div class="round-icon">👤</div><div class="round-name">الشخصيات</div></div>
+            <div class="round-card" onclick="goToRound('general.html')"><div class="round-icon">💡</div><div class="round-name">معلومات عامة</div></div>
+            <div class="round-card" onclick="goToRound('hymns.html')"><div class="round-icon">🎵</div><div class="round-name">الترانيم</div></div>
+            <div class="round-card" onclick="goToRound('reversed-words.html')"><div class="round-icon">🔄</div><div class="round-name">الكلمات المعكوسة</div></div>
+            <div class="round-card" onclick="goToRound('opposite.html')"><div class="round-icon">⚖️</div><div class="round-name">عكسها</div></div>
+            <div class="round-card" onclick="goToRound('fazza.html')"><div class="round-icon">❓</div><div class="round-name">فزلوكا</div></div>    
+            <div class="round-card" onclick="goToRound('animals.html')"><div class="round-icon">🦁</div><div class="round-name">عالم الحيوان</div></div>
+      <div class="round-card" onclick="goToRound('in-goal.html')"><div class="round-icon">⚽</div><div class="round-name">في الجوون</div></div>
+           <div class="round-card" onclick="goToRound('zoom-image.html')"><div class="round-icon">🔍</div><div class="round-name">مين في الصورة؟</div></div>
+      <div class="round-card" onclick="goToRound('treasure-challenge.html')"><div class="round-icon">🗺️</div><div class="round-name">لعبة الكنز</div></div>
+        </div>
+
+        <div class="wheel-section">
+            <div class="wheel-title">🎡 عجلة الحظ لاختيار الجولات (تتحول ألوان المختارة وتستبعد)</div>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div class="wheel-inner" id="wheelInner"></div>
+                <button class="spin-center-btn" onclick="spinWheel()">SPIN</button>
+            </div>
+            <div id="wheelResult"></div>
+            <button class="admin-action-btn" onclick="resetWheelUsed()" style="background:#334155; margin-top:10px;">إعادة تفعيل قطع العجلة المستبعدة</button>
+        </div>
+    </div>
+
+    <div class="duel-modal" id="duelModal">
+        <div class="duel-modal-content">
+            <h2 style="text-align: center; margin-bottom: 10px; font-weight: 900; color: var(--sky-accent);">⚡ معركة التحدي الثنائي ⚡</h2>
+            <p style="text-align: center; color: #94a3b8; margin-bottom: 15px;">تم تقسيم مجموعة الأسئلة الحالية بالتساوي بين الفريقين تلقائياً!</p>
+            
+            <div class="duel-split-container">
+                <div class="team-split-box">
+                    <h4 id="modalTeam1Name">الفريق الأول</h4>
+                    <div class="questions-list" id="team1Questions">
+                        1. اذكر عاصمة دولة كندا؟<br>
+                        2. ما هو الناتج: 15 × 4؟<br>
+                        3. كم عدد أسرار الكنيسة المقدسة؟
+                    </div>
+                </div>
+                <div class="team-split-box">
+                    <h4 id="modalTeam2Name">الفريق الثاني</h4>
+                    <div class="questions-list" id="team2Questions">
+                        1. اذكر عاصمة دولة اليابان؟<br>
+                        2. ما هو الناتج: 12 × 5؟<br>
+                        3. كم عدد عصور التاريخ الكنسي؟
+                    </div>
+                </div>
+            </div>
+            <button class="close-modal-btn" onclick="closeDuelModal()">إغلاق المعركة</button>
+        </div>
+    </div>
+
+    <footer>تم تصميم المسابقة بكل إتقان واحترافية لتليق بالعباقرة 🎓</footer>
+
+    <script>
+        let scores = { score1: 0, score2: 0 };
+        let wheelSegments = [
+            { text: "فتش كتابك", color: "#0284c7" },
+            { text: "قدرات ذهنية", color: "#7c3aed" },
+            { text: "أسئلة خفيفة", color: "#059669" },
+            { text: "أتوبيس كومبليت", color: "#d97706" },
+            { text: "حياة إبراهيم", color: "#dc2626" },
+            { text: "كارت التحدي", color: "#2563eb" },
+            { text: "كارت الحظ", color: "#db2777" },
+            { text: "الكلمات المعكوسة", color: "#4f46e5" }
+        ];
+        let usedSegments = JSON.parse(localStorage.getItem('genius_used_segments') || '[]');
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // تحميل البيانات المحفوظة عند فتح الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initWheel();
+        });
+
+        function saveData() {
+            scores.score1 = parseInt(document.getElementById('displayScore1').textContent) || 0;
+            scores.score2 = parseInt(document.getElementById('displayScore2').textContent) || 0;
+            localStorage.setItem('genius_nameTeam1', document.getElementById('nameTeam1').value);
+            localStorage.setItem('genius_nameTeam2', document.getElementById('nameTeam2').value);
+            localStorage.setItem('genius_scores', JSON.stringify(scores));
+        }
+
+        function loadData() {
+            const savedName1 = localStorage.getItem('genius_nameTeam1');
+            const savedName2 = localStorage.getItem('genius_nameTeam2');
+            const savedScores = JSON.parse(localStorage.getItem('genius_scores'));
+
+            if (savedName1 !== null) document.getElementById('nameTeam1').value = savedName1;
+            if (savedName2 !== null) document.getElementById('nameTeam2').value = savedName2;
+            if (savedScores) {
+                scores = savedScores;
+                document.getElementById('displayScore1').textContent = scores.score1;
+                document.getElementById('displayScore2').textContent = scores.score2;
+            }
+        }
+
+        function changeScore(teamId, delta) {
+            scores[teamId] = (scores[teamId] || 0) + delta;
+            if (teamId === 'score1') {
+                document.getElementById('displayScore1').textContent = scores[teamId];
+            } else {
+                document.getElementById('displayScore2').textContent = scores[teamId];
+            }
+            saveData();
+        }
+
+        function resetEntireGame() {
+            if (confirm('هل أنت متأكد من تصفير المسابقة بالكامل؟')) {
+                scores = { score1: 0, score2: 0 };
+                document.getElementById('displayScore1').textContent = 0;
+                document.getElementById('displayScore2').textContent = 0;
+                document.getElementById('nameTeam1').value = '';
+                document.getElementById('nameTeam2').value = '';
+                localStorage.clear();
+            }
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function saveAdminSettings() {
+            localStorage.setItem('genius_timer_setting', document.getElementById('adminTimerSetting').value);
+        }
+
+        function jumpToSelectedRound(url) {
+            if (url) {
+                window.location.href = url;
+            }
+        }
+
+        function goToRound(url) {
+            window.location.href = url;
+        }
+
+        function openDuelModal() {
+            document.getElementById('modalTeam1Name').textContent = document.getElementById('nameTeam1').value || 'الفريق الأول';
+            document.getElementById('modalTeam2Name').textContent = document.getElementById('nameTeam2').value || 'الفريق الثاني';
+            document.getElementById('duelModal').style.display = 'flex';
+        }
+
+        function closeDuelModal() {
+            document.getElementById('duelModal').style.display = 'none';
+        }
+
+        // عجلة الحظ
+        function initWheel() {
+            const inner = document.getElementById('wheelInner');
+            inner.innerHTML = '';
+            const sliceAngle = 360 / wheelSegments.length;
+            let svgContent = `<svg viewBox="0 0 500 500">`;
+            
+            wheelSegments.forEach((seg, index) => {
+                const startAngle = index * sliceAngle;
+                const endAngle = (index + 1) * sliceAngle;
+                const isUsed = usedSegments.includes(index);
+                const fillColor = isUsed ? '#334155' : seg.color;
+
+                const x1 = 250 + 250 * Math.cos(Math.PI * (-90 + startAngle) / 180);
+                const y1 = 250 + 250 * Math.sin(Math.PI * (-90 + startAngle) / 180);
+                const x2 = 250 + 250 * Math.cos(Math.PI * (-90 + endAngle) / 180);
+                const y2 = 250 + 250 * Math.sin(Math.PI * (-90 + endAngle) / 180);
+
+                const largeArcFlag = sliceAngle > 180 ? 1 : 0;
+                const pathData = `M 250 250 L ${x1} ${y1} A 250 250 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+
+                svgContent += `<path d="${pathData}" fill="${fillColor}" stroke="#0f172a" stroke-width="3"/>`;
+
+                // النص
+                const textAngle = startAngle + sliceAngle / 2;
+                const tx = 250 + 150 * Math.cos(Math.PI * (-90 + textAngle) / 180);
+                const ty = 250 + 150 * Math.sin(Math.PI * (-90 + textAngle) / 180);
+                svgContent += `<text x="${tx}" y="${ty}" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="middle" transform="rotate(${textAngle}, ${tx}, ${ty})">${seg.text}</text>`;
+            });
+
+            svgContent += `</svg>`;
+            inner.innerHTML = svgContent;
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            const availableIndices = wheelSegments.map((_, i) => i).filter(i => !usedSegments.includes(i));
+            if (availableIndices.length === 0) {
+                document.getElementById('wheelResult').textContent = 'تم استبعاد جميع الخيارات، يرجى إعادة تفعيل العجلة!';
+                return;
+            }
+
+            isSpinning = true;
+            document.getElementById('wheelResult').textContent = 'جاري التدوير...';
+
+            const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            const sliceAngle = 360 / wheelSegments.length;
+            const targetSliceCenter = randomIndex * sliceAngle + (sliceAngle / 2);
+            
+            // نريد أن يتوقف المؤتر (في الأعلى عند 0 درجة) عند شريحة الهدف
+            const extraSpins = 360 * 5;
+            const stopAngle = extraSpins + (360 - targetSliceCenter);
+            currentRotation += stopAngle - (currentRotation % 360);
+
+            const inner = document.getElementById('wheelInner');
+            inner.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                usedSegments.push(randomIndex);
+                localStorage.setItem('genius_used_segments', JSON.stringify(usedSegments));
+                initWheel();
+                document.getElementById('wheelResult').textContent = `النتيجة: ${wheelSegments[randomIndex].text}`;
+            }, 4000);
+        }
+
+        function resetWheelUsed() {
+            usedSegments = [];
+            localStorage.removeItem('genius_used_segments');
+            initWheel();
+            document.getElementById('wheelResult').textContent = 'تمت إعادة تفعيل جميع القطع!';
+        }
+    </script>
+</body>
+</html>

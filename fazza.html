@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كارت الفذلكة ⚖️ | إصدار الخارقين</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-hover-bg: rgba(30, 41, 59, 0.92);
+            --main-dark: #f8fafc;
+            --border-color: rgba(56, 189, 248, 0.45);
+            --sky-accent: #38bdf8;
+            --purple-accent: #a855f7;
+            --emerald-accent: #10b981;
+            --shadow-color: rgba(0, 0, 0, 0.95);
+            --glow-color: rgba(56, 189, 248, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--main-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 15px;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1600px;
+        }
+
+        /* خلفية كونية سايبر متحركة لا تقلد */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -4;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(3, 7, 18, 0.97) 0%, rgba(1, 3, 8, 1) 100%);
+            animation: cosmicShift 16s ease-in-out infinite alternate;
+        }
+
+        @keyframes cosmicShift {
+            0% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
+            100% { transform: scale(1.08) rotate(-3deg); filter: hue-rotate(25deg); }
+        }
+
+        /* شبكة طاقة ثلاثية الأبعاد متحركة */
+        .cyber-grid {
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -3;
+            transform: rotateX(62deg) translateY(-60px);
+            animation: cyberScroll 22s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes cyberScroll {
+            0% { transform: rotateX(62deg) translateY(0); }
+            100% { transform: rotateX(62deg) translateY(60px); }
+        }
+
+        /* جزيئات طاقة متفاعلة */
+        .particles-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            background: var(--sky-accent);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: floatUp 12s infinite linear;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) scale(0.3); opacity: 0; }
+            50% { opacity: 0.55; }
+            100% { transform: translateY(-10vh) scale(1.4); opacity: 0; }
+        }
+
+        .horn-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            border: 2px solid #fca5a5;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(239,68,68,0.5);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .horn-btn:hover { transform: scale(1.1) rotate(-3deg); box-shadow: 0 10px 30px rgba(239,68,68,0.8); }
+
+        header {
+            width: 100%;
+            max-width: 840px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header h1 {
+            color: #fff;
+            font-size: 2.3rem;
+            font-weight: 900;
+            text-shadow: 0 0 25px var(--glow-color);
+            letter-spacing: 0.5px;
+        }
+
+        .back-btn {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid var(--border-color);
+            color: #fff;
+            padding: 11px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .back-btn:hover { 
+            background: var(--sky-accent); 
+            color: #030712; 
+            border-color: var(--sky-accent);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.4);
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 840px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--border-color);
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 30px 70px var(--shadow-color), inset 0 1px 2px rgba(255,255,255,0.15);
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            animation: containerAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes containerAppear {
+            0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .timer-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-svg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.08);
+            stroke-width: 85;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: var(--sky-accent);
+            stroke-width: 85;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 0;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
+            filter: drop-shadow(0 0 12px var(--sky-accent));
+        }
+
+        .timer-box {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px var(--glow-color);
+            z-index: 2;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--sky-accent), #0284c7);
+            color: #030712;
+            border: 1.5px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .action-btn:hover { 
+            background: linear-gradient(135deg, #7dd3fc, var(--sky-accent)); 
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.55);
+        }
+
+        .question-card-box {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
+            border: 2px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            text-shadow: 0 0 15px rgba(255,255,255,0.25);
+            animation: qPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes qPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .truth-box {
+            display: none;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1.5px solid var(--emerald-accent);
+            color: #34d399;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 10px;
+            text-align: right;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            animation: answerPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes answerPop {
+            0% { transform: translateY(12px) scale(0.9); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .next-q-btn {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(51, 65, 85, 0.95));
+            color: #fff;
+            border: 2px solid var(--border-color);
+            padding: 13px 32px;
+            border-radius: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .next-q-btn:hover { 
+            background: var(--sky-accent); 
+            color: #030712; 
+            border-color: var(--sky-accent);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.5);
+        }
+
+        .judge-section {
+            border-top: 2px solid rgba(255,255,255,0.1);
+            padding-top: 30px;
+            margin-top: 30px;
+        }
+
+        .judge-section h3 {
+            margin-bottom: 18px;
+            color: #cbd5e1;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .judge-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .judge-btn {
+            padding: 14px 26px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.3);
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .win-team1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4); }
+        .win-team2 { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4); }
+        .win-team1:hover, .win-team2:hover { 
+            transform: translateY(-4px) scale(1.06); 
+            filter: brightness(1.2); 
+            box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+        }
+
+        @media(max-width: 768px) {
+            .main-container { padding: 25px 20px; }
+            header h1 { font-size: 1.7rem; }
+            .question-text { font-size: 1.4rem; }
+            .timer-box { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الخلفيات النيونية الفلكية المتحركة -->
+    <div class="ambient-bg"></div>
+    <div class="cyber-grid"></div>
+    <div class="particles-layer" id="particlesLayer"></div>
+
+    <button onclick="playHornSound()" class="horn-btn">🚨 صفارة</button>
+
+    <header>
+        <h1>⚖️ كارت الفذلكة والمحامي الذكي</h1>
+        <a href="index.html" class="back-btn">🔙 الرئيسية</a>
+    </header>
+
+    <div class="main-container">
+        <div class="timer-wrapper">
+            <svg class="timer-svg" viewBox="0 0 100 100">
+                <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                <circle id="timerProgress" class="timer-circle-progress" cx="50" cy="50" r="45"></circle>
+            </svg>
+            <div class="timer-box" id="timerDisplay">30</div>
+        </div>
+
+        <div class="timer-controls">
+            <button class="action-btn" onclick="startTimer()">بدء 30 ثانية ⏱️</button>
+            <button class="action-btn" onclick="resetTimer()" style="background:rgba(51,65,85,0.85); color:#fff; border-color:var(--border-color);">إيقاف/إعادة ⏹️</button>
+            <button class="action-btn" onclick="revealTruth()" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff;">إظهار الحقيقة العلميّة 💡</button>
+        </div>
+
+        <div class="question-card-box" id="questionCardBox">
+            <div class="question-text" id="questionDisplay">اضغط "سؤال جديد" للبدء في الفذلكة!</div>
+            <div class="truth-box" id="truthDisplay"></div>
+        </div>
+
+        <button class="next-q-btn" onclick="nextQuestion()">سؤال جديد ➡️</button>
+
+        <div class="judge-section">
+            <h3>⚖️ لجنة التحكيم: هل اقتنعت بالفذلكة واحسب النقاط؟</h3>
+            <div class="judge-btns">
+                <button class="judge-btn win-team1" id="btnTeam1Score" onclick="awardScore(1, 15)">أقنعوا القاضي (+15 للفريق الأول)</button>
+                <button class="judge-btn win-team2" id="btnTeam2Score" onclick="awardScore(2, 15)">أقنعوا القاضي (+15 للفريق الثاني)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // توليد جزيئات طاقة خلفية
+        const particlesLayer = document.getElementById('particlesLayer');
+        for (let i = 0; i < 22; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = 3 + Math.random() * 5;
+            p.style.width = `${size}px`;
+            p.style.height = `${size}px`;
+            p.style.left = `${Math.random() * 100}vw`;
+            p.style.animationDuration = `${10 + Math.random() * 12}s`;
+            p.style.animationDelay = `-${Math.random() * 12}s`;
+            particlesLayer.appendChild(p);
+        }
+
+        // تأثير 3D Tilt للبطاقة الرئيسية
+        const mainCard = document.getElementById('questionCardBox');
+        mainCard.addEventListener('mousemove', (e) => {
+            const rect = mainCard.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            mainCard.style.transform = `rotateX(${-y * 0.12}deg) rotateY(${x * 0.12}deg) scale(1.02)`;
+        });
+        mainCard.addEventListener('mouseleave', () => {
+            mainCard.style.transform = 'rotateX(0) rotateY(0) scale(1)';
+        });
+
+        function playPopSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(380, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.14);
+            } catch(e) {}
+        }
+
+        function playHornSound() {
+            try {
+                new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play();
+            } catch(e) {}
+        }
+
+        const questionsList = [
+            { q: "هل قطرات المطر الساقطة لها شكل دمعة؟", truth: "الحقيقة: لا (تأخذ شكل كروي أو شبيه بالهامبرغر/الخبز الصغير بسبب مقاومة الهواء وليس شكل الدمعة)." },
+            { q: "هل لسان الإنسان هو أقوى عضلة في الجسم؟", truth: "الحقيقة: لا (هو مجموعة عضلات، وأقوى عضلة نسبة للحجم هي الماضغة، أو القلب كتحمل)." },
+            { q: "هل السلاسل الجبلية تتحرك؟", truth: "الحقيقة: نعم (بسبب تكتونية الصفائح، الجبال تتحرك وتنمو أو تتآكل بمعدلات بطيئة جداً)." },
+            { q: "هل الحشرات (مثل الذباب) تشوف العالم بسلو موشن (ببطء شديد)؟", truth: "الحقيقة: نعم (لديهم وميض حرج بصري عالي جداً تجعلهم يدركون الحركة أسرع بكثير من البشر)." },
+            { q: "هل السور العظيم للصين يُرى من الفضاء المداري بالأعين المجردة؟", truth: "الحقيقة: لا (لا يُرى بالعين المجردة من مدار الأرض المنخفض بدون عدسات أو مساعدة)." },
+            { q: "هل الماء النقي (المقطر) يوصل التيار الكهربائي؟", truth: "الحقيقة: لا (الماء النقي عازل تماماً، الذي يوصل الكهرباء هو الأملاح والمعادن الذائبة فيه)." },
+            { q: "هل الصاعقة بتضرب نفس المكان مرتين؟", truth: "الحقيقة: نعم (الصواعق غالباً تضرب نفس الأبراج المرتفعة أو الأشجار العالية عدة مرات في نفس العاصفة)." },
+            { q: "هل ذاكرة سمكة الزينة 3 ثواني فقط وتنسى؟", truth: "الحقيقة: لا (ذاكرتهم تستمر لأشهر ويمكنهم تعلم وتعريف الأماكن والأشخاص)." },
+            { q: "هل البطريق عنده ركبتين تحت الريش؟", truth: "الحقيقة: نعم (لديهم ركبتان وعظام ساق كاملة ومختفية داخل أجسادهم تبدو كأنها واقفون بقمة الساق)." },
+            { q: "هل الشمس صفراء اللون في الحقيقة؟", truth: "الحقيقة: لا (الشمس تبدو بيضاء من الفضاء، والغلاف الجوي للأرض هو ما يظهرها بالأصفر/البرتقالي)." },
+            { q: "هل النعامة تدفن رأسها في الرمال عند الخطر؟", truth: "الحقيقة: لا (أساطير؛ تنبطح على الأرض لتبدو كقطعة خشب أو تتحرك للدفاع، وإذا وضعت رأسها فللفحص)." },
+            { q: "هل جزيء الأكسجين هو السبب الوحيد لأن لون السماء أزرق؟", truth: "الحقيقة: لا (التشتت الرايلي لضوء الشمس بفعل غازات الغلاف الجوي ككل، وليس الأكسجين وحده)." },
+            { q: "هل البشر يمتلكون حاسة مغناطيسية (خفية) مثل الطيور؟", truth: "الحقيقة: نعم (توجد بلورات مغنتيت في الأنف وبقايا مستقبلات كريبتوكروم بتركيز ضعيف جداً)." },
+            { q: "هل الفيل يخاف من الفأر فعلاً؟", truth: "الحقيقة: لا (خرافة شعبية، الفيل لا يخاف من الفأر بل يتفاجأ بحركته السريعة المفاجئة أمام عينه)." },
+            { q: "هل العظم البشري أقوى من الفولاذ (وزناً بوزن)؟", truth: "الحقيقة: نعم (العظام البشرية أصلب وأقوى من الفولاذ من حيث نسبة المقاومة للوزن)." }
+        ];
+
+        let currentIndex = 0;
+        let timer = null;
+        let timeLeft = 30;
+        const totalTime = 30;
+        const circleProgress = document.getElementById('timerProgress');
+        const circumference = 2 * Math.PI * 45; // ~282.74
+
+        function updateTeamLabels() {
+            const saved = localStorage.getItem('quizData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    document.getElementById('btnTeam1Score').innerText = `أقنعو القاضي (+15 لـ ${data.name1 || 'الفريق الأول'})`;
+                    document.getElementById('btnTeam2Score').innerText = `أقنعو القاضي (+15 لـ ${data.name2 || 'الفريق الثاني'})`;
+                } catch(e) {}
+            }
+        }
+
+        function nextQuestion() {
+            playPopSound();
+            resetTimer();
+            currentIndex = Math.floor(Math.random() * questionsList.length);
+            const qBox = document.getElementById('questionDisplay');
+            qBox.style.animation = 'none';
+            void qBox.offsetWidth;
+            qBox.style.animation = 'qPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            qBox.innerText = questionsList[currentIndex].q;
+            document.getElementById('truthDisplay').style.display = 'none';
+            document.getElementById('truthDisplay').innerText = '';
+        }
+
+        function revealTruth() {
+            playPopSound();
+            const truthBox = document.getElementById('truthDisplay');
+            truthBox.innerText = questionsList[currentIndex] ? questionsList[currentIndex].truth : 'اختر سؤالاً أولاً!';
+            truthBox.style.display = 'block';
+        }
+
+        function updateTimerRing() {
+            const offset = circumference - (timeLeft / totalTime) * circumference;
+            circleProgress.style.strokeDashoffset = offset;
+            if (timeLeft <= 8) {
+                circleProgress.style.stroke = '#ef4444';
+            } else {
+                circleProgress.style.stroke = 'var(--sky-accent)';
+            }
+        }
+
+        function startTimer() {
+            playPopSound();
+            resetTimer();
+            timeLeft = 30;
+            updateTimerRing();
+            document.getElementById('timerDisplay').innerText = timeLeft;
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timerDisplay').innerText = timeLeft;
+                updateTimerRing();
+                if (timeLeft <= 0) {
+                    resetTimer();
+                    playHornSound();
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timeLeft = 30;
+            document.getElementById('timerDisplay').innerText = timeLeft;
+            updateTimerRing();
+        }
+
+        function awardScore(team, points) {
+            playPopSound();
+            const saved = localStorage.getItem('quizData');
+            let data = saved ? JSON.parse(saved) : { score1: 0, score2: 0, name1: '', name2: '', usedWheelRounds: [] };
+            if (team === 1) {
+                data.score1 = (data.score1 || 0) + points;
+            } else {
+                data.score2 = (data.score2 || 0) + points;
+            }
+            localStorage.setItem('quizData', JSON.stringify(data));
+            alert('تم إضافة النقاط بنجاح للفريق! 🎯');
+        }
+
+        window.onload = () => {
+            updateTeamLabels();
+            circleProgress.style.strokeDasharray = circumference;
+            nextQuestion();
+        };
+    </script>
+</body>
+</html>

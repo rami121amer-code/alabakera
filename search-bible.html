@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فتش كتابك | مسابقة العباقرة - أنا هو</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --bg-card: rgba(30, 41, 59, 0.75);
+            --border-glow: rgba(56, 189, 248, 0.45);
+            --sky-accent: #38bdf8;
+            --gold-accent: #fbbf24;
+            --text-light: #f8fafc;
+            --correct-clr: #10b981;
+            --wrong-clr: #f43f5e;
+            --font-main: 'Cairo', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(251, 191, 36, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9) 0%, transparent 80%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* توهجات خلفية متحركة احترافية */
+        .ambient-light {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.25;
+            z-index: 0;
+            pointer-events: none;
+            animation: pulseGlow 8s ease-in-out infinite alternate;
+        }
+        .al-1 { top: -100px; right: -100px; width: 450px; height: 450px; background: #0284c7; }
+        .al-2 { bottom: -100px; left: -100px; width: 500px; height: 500px; background: #d97706; animation-delay: 4s; }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(0.9); opacity: 0.2; }
+            100% { transform: scale(1.15); opacity: 0.35; }
+        }
+
+        /* طبقة الكتب المقدسة والآيات المتحركة في الخلفية */
+        .animated-bible-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bible-svg-item {
+            position: absolute;
+            opacity: 0.14;
+            animation: floatBibleAdvanced linear infinite;
+        }
+
+        @keyframes floatBibleAdvanced {
+            0% {
+                transform: translate(calc(10vw * var(--tx-start)), 110vh) rotate(-15deg) scale(0.7);
+                opacity: 0;
+            }
+            20% { opacity: 0.18; }
+            80% { opacity: 0.18; }
+            100% {
+                transform: translate(calc(10vw * var(--tx-end)), -20vh) rotate(25deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* آيات متحركة تنساب في الخلفية */
+        .floating-verse-strip {
+            position: fixed;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: rgba(56, 189, 248, 0.22);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            animation: slideVerse linear infinite;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        @keyframes slideVerse {
+            0% { transform: translateX(110vw); }
+            100% { transform: translateX(-110vw); }
+        }
+
+        .horn-btn {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.25);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.45);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .horn-btn:hover { transform: scale(1.1) rotate(2ns); box-shadow: 0 12px 35px rgba(239, 68, 68, 0.65); }
+
+        .rules-top-bar {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+            padding: 14px 28px;
+            border-radius: 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            z-index: 1;
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1.title {
+            color: #fff;
+            font-size: 2.6rem;
+            margin-top: 5px;
+            margin-bottom: 25px;
+            font-weight: 900;
+            text-align: center;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.6);
+            z-index: 1;
+        }
+
+        .rounds-bar {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 35px;
+            z-index: 1;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .round-btn {
+            background: rgba(30, 41, 59, 0.75);
+            border: 2px solid #334155;
+            color: #cbd5e1;
+            padding: 13px 28px;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(12px);
+        }
+        .round-btn.active {
+            border-color: var(--sky-accent);
+            background: rgba(56, 189, 248, 0.22);
+            color: var(--sky-accent);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            width: 100%;
+            max-width: 680px;
+            margin-bottom: 35px;
+            z-index: 1;
+        }
+
+        .choice-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-glow);
+            color: #fff;
+            border-radius: 25px;
+            padding: 40px 25px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.55);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(16px);
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .choice-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+            transition: 0.6s;
+        }
+        .choice-card:hover::before { left: 100%; }
+        .choice-card:hover:not(.done) {
+            transform: translateY(-8px) scale(1.03);
+            border-color: var(--sky-accent);
+            box-shadow: 0 25px 50px rgba(56, 189, 248, 0.35);
+        }
+        .choice-card.done {
+            background: rgba(51, 65, 85, 0.4);
+            border-color: #475569;
+            color: #94a3b8;
+            cursor: default;
+        }
+
+        .card-main-title { font-size: 2.4rem; font-weight: 900; color: var(--sky-accent); margin-bottom: 10px; pointer-events: none; text-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+        .card-sub-info { font-size: 1.1rem; color: #cbd5e1; font-weight: bold; pointer-events: none; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            animation: fadeInModal 0.3s ease;
+        }
+
+        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content {
+            background: #ffffff;
+            color: #0f172a;
+            width: 100%;
+            max-width: 780px;
+            padding: 35px;
+            border-radius: 28px;
+            box-shadow: 0 35px 80px rgba(0,0,0,0.85);
+            text-align: right;
+            max-height: 92vh;
+            overflow-y: auto;
+            position: relative;
+            border: 3px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .modal-badge {
+            background: #e0f2fe;
+            color: #0284c7;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .iam-banner {
+            font-size: 2.6rem;
+            font-weight: 900;
+            color: #0284c7;
+            text-align: center;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 2px dashed #0284c7;
+            letter-spacing: 1px;
+            box-shadow: inset 0 0 20px rgba(2, 132, 199, 0.1);
+        }
+
+        .reference-hint {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .deep-q-section h3 {
+            font-size: 1.2rem;
+            color: #1e293b;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .q-card-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            transition: 0.2s;
+        }
+        .q-text { font-size: 1.1rem; font-weight: bold; color: #0f172a; margin-bottom: 12px; line-height: 1.5; }
+        .q-num { color: #0284c7; font-weight: 900; margin-left: 6px; }
+
+        .answer-toggle-btn {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .answer-toggle-btn:hover { background: #bae6fd; transform: scale(1.02); }
+
+        .model-answer-box {
+            display: none;
+            margin-top: 12px;
+            background: #f0fdf4;
+            border-right: 4px solid #16a34a;
+            padding: 14px 16px;
+            border-radius: 10px;
+            color: #15803d;
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+        .model-answer-box ul {
+            margin-right: 20px;
+            margin-top: 6px;
+        }
+
+        .trick-card {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #9f1239;
+            padding: 16px;
+            border-radius: 14px;
+            margin-top: 20px;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+            transition: 0.25s;
+            text-align: center;
+        }
+        .btn-back-grid { background: #334155; color: #fff; flex: 0.8; }
+        .btn-fail { background: var(--wrong-clr); color: #fff; }
+        .btn-ok { background: var(--correct-clr); color: #fff; }
+        .modal-btn:hover { filter: brightness(1.1); transform: translateY(-3px); }
+
+        .score-bar {
+            z-index: 1;
+            font-size: 1.4rem;
+            font-weight: 900;
+            background: var(--bg-card);
+            border: 2px solid var(--border-glow);
+            padding: 14px 35px;
+            border-radius: 20px;
+            color: var(--sky-accent);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .back-main {
+            margin-top: 35px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.2);
+            padding: 15px 40px;
+            border-radius: 16px;
+            font-weight: 900;
+            text-decoration: none;
+            z-index: 1;
+            transition: 0.35s;
+            backdrop-filter: blur(10px);
+        }
+        .back-main:hover { background: rgba(255,255,255,0.18); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-light al-1"></div>
+    <div class="ambient-light al-2"></div>
+
+    <!-- طبقة الكتب والأيقونات والآيات الكتابية المتحركة باحترافية الخبراء -->
+    <div class="animated-bible-bg" id="bibleBgLayer"></div>
+
+    <!-- آيات منسابة في الخلفية -->
+    <div class="floating-verse-strip" style="top: 15%; animation-duration: 28s; animation-delay: 0s;">✨ "أنا هو الطريق والحق والحياة" — يوحنا 14: 6 ✨</div>
+    <div class="floating-verse-strip" style="top: 45%; animation-duration: 34s; animation-delay: -10s;">📖 "أنا هو خبز الحياة" — يوحنا 6: 35 📖</div>
+    <div class="floating-verse-strip" style="top: 80%; animation-duration: 30s; animation-delay: -5s;">🕊️ "أنا هو الراعي الصالح" — يوحنا 10: 11 🕊️</div>
+
+    <button class="horn-btn" onclick="playHorn()">🚨 صفارة</button>
+
+    <div class="rules-top-bar">
+        ⚠️ <b>لائحة القوانين:</b> وقت المجموعة 8 دقايق ووقت المشاركة دقيقتين واللي يخلص الأول قبل الوقت يدوس الجرس ويقطف وقت الفريق التاني
+    </div>
+
+    <h1 class="title">📖 فتش كتابك (أنا هو - مستوى إعدادي)</h1>
+
+    <div class="rounds-bar">
+        <button class="round-btn active" id="btn-r1" onclick="switchRound(1)">🔵 الدور الأول (شاهدين)</button>
+        <button class="round-btn" id="btn-r2" onclick="switchRound(2)">🟢 الدور الثاني (شاهدين)</button>
+        <button class="round-btn" id="btn-r3" onclick="switchRound(3)">🟣 الدور الثالث (شاهدين)</button>
+    </div>
+
+    <div class="cards-grid" id="cardsGridContainer"></div>
+
+    <div class="score-bar" id="scoreBarText">النقاط المقيمة: 0 / 6</div>
+
+    <a href="index.html" class="back-main">🔙 العودة للقائمة الرئيسية</a>
+
+    <div class="modal-overlay" id="challengeModal">
+        <div class="modal-content">
+            <span class="modal-badge" id="m-team-badge">الفريق الأول</span>
+            <div class="iam-banner">أنا هو</div>
+            <div class="reference-hint" id="m-ref-text">ابحث في الإنجيل واشرح</div>
+
+            <div class="deep-q-section">
+                <h3>📚 3 أسئلة دراسية تفصيلية (5 نقاط لكل سؤال):</h3>
+                
+                <div class="q-card-box">
+                    <div class="q-text"><span class="q-num">1.</span> إيه المعجزة أو الحدث اللي حصل مباشرة قبل الآية دي في نفس الإصحاح؟</div>
+                    <button class="answer-toggle-btn" type="button" onclick="toggleAnswerBox('ans-1')">💡 إظهار/إخفاء الإجابة النموذجية (5 نقاط)</button>
+                    <div class="model-answer-box" id="ans-1"></div>
+                </div>
+
+                <div class="q-card-box">
+                    <div class="q-text"><span class="q-num">5.</span> ليه المسيح اختار الاستعارة دي بالذات (خبز/باب/راعي/قيامة/طريق/كرمة) مع الناس دول؟</div>
+                    <button class="answer-toggle-btn" type="button" onclick="toggleAnswerBox('ans-5')">💡 إظهار/إخفاء الإجابة النموذجية (5 نقاط)</button>
+                    <div class="model-answer-box" id="ans-5"></div>
+                </div>
+
+                <div class="q-card-box">
+                    <div class="q-text"><span class="q-num">15.</span> لو لخصت مقطع الحوار ده في سطرين، المسيح كان بيعلن إيه عن هويته للناس دول؟</div>
+                    <button class="answer-toggle-btn" type="button" onclick="toggleAnswerBox('ans-15')">💡 إظهار/إخفاء الإجابة النموذجية (5 نقاط)</button>
+                    <div class="model-answer-box" id="ans-15"></div>
+                </div>
+            </div>
+
+            <div class="trick-card">
+                ⚡ <b>دور الفريق المنافس:</b> وجهوا سؤال لخبطة/توقع واحد للفريق العارض. لو عجزوا عن الرد، خصم 1 درجة من رصيدهم!
+            </div>
+
+            <div class="actions-bar">
+                <button class="modal-btn btn-back-grid" type="button" onclick="closeModalToGrid()">🔙 العودة للشبكة</button>
+                <button class="modal-btn btn-fail" type="button" onclick="gradeAnswer(false)">تعثر / خصم ❌</button>
+                <button class="modal-btn btn-ok" type="button" onclick="gradeAnswer(true)">اقتنعت تماماً ✅</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const roundsData = {
+        1: [
+            {
+                id: 1, title: "شاهد 1 (دور 1)", ref: "مرجع البحث: إنجيل يوحنا 6: 35 (خبز الحياة)",
+                ans1: `<ul><li>1. إشباع الجموع الخمسة آلاف رجل ما عدا النساء والأطفال.</li><li>2. استخدام 5 أُرغفة شعير وسمكتين فقط.</li><li>3. مشي المسيح على الماء في البحر ليلاً نحو التلاميذ.</li><li>4. تذمر الجموع وسعيها ورائه طمعاً في الطعام المادي البحت.</li><li>5. هرب المسيح منهم إلى الجبل وحده لئلا يقيموه ملكاً بالقوة.</li></ul>`,
+                ans5: `<ul><li>1. ربطها بطلب الجموع للمَنّ الذي أكله آباؤهم في البرية.</li><li>2. كون الخبز الاحتياج الأساسي اليومي الذي لا يستغني عنه أي إنسان.</li><li>3. كشف أن التشبع المادي مؤقت ويجوع الإنسان بعده، بخلاف الإشباع الأبدي.</li><li>4. بساطة الرمز ليفهمه البسيط والعالم على حد سواء.</li><li>5. إعلان أن الجسد البشري يذبل بلا خبز، والروح تذبل بلا المسيح.</li></ul>`,
+                ans15: `<ul><li>1. المسيح هو مصدر الحياة الحقيقية والإشباع الدائم للأبدية.</li><li>2. الإيمان به يغني عن البحث في مصادر العالم المفرغة.</li><li>3. هو الخبز الحقيقي النازل من السماء.</li><li>4. من يقبل إليه فلا يجوع أبداً.</li><li>5. الارتباط بشخصه هو غاية الحياة الروحية.</li></ul>`
+            },
+            {
+                id: 2, title: "شاهد 2 (دور 1)", ref: "مرجع البحث: إنجيل يوحنا 10: 9 (الباب)",
+                ans1: `<ul><li>1. حادثة إبصار المولود أعمى (يوحنا 9) وطرد الفريسيين له.</li><li>2. خطاب المسيح عن الراعي الحقيقي مقابل الفريسيين السارقين.</li><li>3. كشف عمى الفريسيين الروحي وهم يظняют أنهم بصراء.</li><li>4. فتح الباب للتمييز بين التعليم الحقيقي والتقليد البشري.</li><li>5. تمهيد الذهن لفكرة الحظيرة والدخول والخروج الآمن.</li></ul>`,
+                ans5: `<ul><li>1. دراية السامعين لحظائر الغنم التي لها باب واحد يحرسها الراعي.</li><li>2. إبراز حصرية الخلاص؛ فلا دخول للرعية إلا عبر شخصه.</li><li>3. توضيح مفهوم الحماية (لا يدخل اللص إلا ليسرق ويذبح).</li><li>4. إعطاء معنى للحرية (يدخل ويخرج ويجد مرعى) تحت سلطانه.</li><li>5. تصحيح مفهوم الدخول إلى الله عبر الشريعة وحدها دون المسيح.</li></ul>`,
+                ans15: `<ul><li>1. المسيح هو المدخل الفريد والوحيد لخلاص النفس وأمانها.</li><li>2. به وحده نجد الحرية الحقيقية والرعاية الآمنة.</li><li>3. الدخول من سواه يعتبر سرقة وضلالاً.</li><li>4. هو حارس الحظيرة والباب الحقيقي.</li><li>5. الخلاص محصور في شخصه الإلهي.</li></ul>`
+            }
+        ],
+        2: [
+            {
+                id: 1, title: "شاهد 1 (دور 2)", ref: "مرجع البحث: إنجيل يوحنا 10: 11 (الراعي الصالح)",
+                ans1: `<ul><li>1. استمرار الحديث المباشر داخل نفس سياق حظيرة الغنم والباب.</li><li>2. التمييز بين الراعي الحقيقي والأجير الذي يهرب عند إقبال الذئب.</li><li>3. معرفة الراعي لخرافه وخرافه تسمع صوته وتتبعُه.</li><li>4. إعلان سلطان بذل الذات طوعاً لأجل الخراف.</li><li>5. إشارة مسبقة لسلطانه على موته وقيامته.</li></ul>`,
+                ans5: `<ul><li>1. ارتباط الصورة بذهن اليهود (موسى، داود كراعين للغنم قديماً).</li><li>2. تجسيم العناية الشخصية والفردية (يدعو خرافه بأسمائها).</li><li>3. إظهار الاستعداد للضحية والفداء (يبذل نفسه عن الخراف).</li><li>4. التمييز الصارخ بين المصلحة الشخصية للأجير ومحبة الراعي.</li><li>5. طمأنة الرعية وسط المخاطر والتهديدات الخارجية.</li></ul>`,
+                ans15: `<ul><li>1. المسيح هو الراعي الذي يعرفنا باسمنا ويبذل ذاته لأجلنا.</li><li>2. معه لا نخشى خطراً لأننا في كنف حمايته ومحبته.</li><li>3. بذل الحياة هو علامة الراعي الحقيقي.</li><li>4. الخراف تخصه وليست ملكاً للأجير.</li><li>5. العلاقة مبنية على الصوت والمعرفة والتبعية.</li></ul>`
+            },
+            {
+                id: 2, title: "شاهد 2 (دور 2)", ref: "مرجع البحث: إنجيل يوحنا 11: 25 (القيامة والحياة)",
+                ans1: `<ul><li>1. مرض لعازر الصديق المقرب ومرسل خبره للمسيح.</li><li>2. تأخر المسيح تعمداً ليقيم الميت بعد 4 أيام.</li><li>3. حوار مرثا ومريم مع يسوع وإيمانهم بالقيامة الأخيرة.</li><li>4. بكاء يسوع أمام القبر تأثراً بوجع البشرية من الموت.</li><li>5. الأمر بإخراج الحجر تمهيداً لإقامة لعازر جسدياً كرمز.</li></ul>`,
+                ans5: `<ul><li>1. مواجهة أقسى عدو بشري (الموت) الذي يوقفه الجميع عاجزين.</li><li>2. نقل الفكرة من "حدث مستقبل" إلى "شخص حاضر" (أنا هو).</li><li>3. ربط الحياة الأبدية باتحاد المؤمن به شخصياً لا بناموس نظري.</li><li>4. تحويل اليأس في القبر إلى رجاء مطلق لا يعترف بالنهاية البائسة.</li><li>5. إعلان السلطان المطلق على الموت بجميع أشكاله.</li></ul>`,
+                ans15: `<ul><li>1. المسيح ليس مجرد معطي حياة، بل هو القيامة والحياة ذاتهما.</li><li>2. الموت أمام حضوره يتحول إلى عبور نحو الأبدية.</li><li>3. من آمن به ولو مات فسيحيى.</li><li>4. سلطان الحياة والأبدية بيد الابن.</li><li>5. كسر شوكة الموت النهائي.</li></ul>`
+            }
+        ],
+        3: [
+            {
+                id: 1, title: "شاهد 1 (دور 3)", ref: "مرجع البحث: إنجيل يوحنا 14: 6 (الطريق والحق والحياة)",
+                ans1: `<ul><li>1. عشاء الفصح وغسل أقدام التلاميذ وحديث الوداع.</li><li>2. إعلان المسيح عن ذهابه ليعدّ لنا مكاناً في بيت الآب.</li><li>3. سؤال توما الاستنكاري: "يا رب لست تعلم أين تذهب، فكيف نقدر أن نعرف الطريق؟".</li><li>4. تمهيد الذهن لفكرة إرسال الروح القدس المعزي.</li><li>5. كشف وحدانية الجوهر بين الابن والآب.</li></ul>`,
+                ans5: `<ul><li>1. الرد الدقيق على حيرة توما العملية في الوصول للآب.</li><li>2. جمع الأبعاد الثلاثة: الاتجاه، والمضمون، والغاية.</li><li>3. نفي تعدد المسارات الروحية (ليس أحد يأتي إلى الآب إلا بي).</li><li>4. إبراز الحق ليس مبدأ فلسفياً بل شخصاً نتحد به.</li><li>5. ربط الوصول للآب السماوي حصرياً بوساطة الابن المتجسد.</li></ul>`,
+                ans15: `<ul><li>1. المسيح هو المسار الوحيد والحق الثابت والحياة الحقيقية للوصول للآب.</li><li>2. لا معرفة حقيقية لله ولا خلاص بدون الاتحاد بشخصه.</li><li>3. هو الحصار المطلق للطريق المؤدي للآب.</li><li>4. الحق ليس نظرية بل هو كائن في شخصه.</li><li>5. الحياة الحقيقية تنبع منه وحده.</li></ul>`
+            },
+            {
+                id: 2, title: "شاهد 2 (دور 3)", ref: "مرجع البحث: إنجيل يوحنا 15: 1 (الكرمة الحقيقية)",
+                ans1: `<ul><li>1. مغادرة العليَّة والاستعداد للتوجه إلى بستان جثسيماني.</li><li>2. إعلان انتهاء الكلام، والبدء في تشبيه عملي مألوف من كرمات فلسطين.</li><li>3. تركيز التعليم على ثمار التلامذة وعلاقتهم بالآب والابن.</li><li>4. التحذير من الاضطهاد القادم والعالم الذي يبغضهم.</li><li>5. وعد إرسال الروح الذي يشهد له.</li></ul>`,
+                ans5: `<ul><li>1. رؤية الكرمات المنتشرة بكثرة في البيئة المحيطة لتثبيت الرمز.</li><li>2. توضيح استحالة إعطاء ثمر بدون اتصال حي وعضوي بالجذر.</li><li>3. دور الآب في التنقية والتهذيب ليزداد الثمر.</li><li>4. إظهار مصير الغصن المنفصل.</li><li>5. نقل مفهوم الطاعة من الوصية الجافة إلى الثبات المتبادل.</li></ul>`,
+                ans15: `<ul><li>1. الثمر الحقيقي لا يأتي بجهد ذاتي بل بالثبات الدائم في المسيح الكرمة.</li><li>2. الآب ينقي حياتنا لكي نثمر تمجيداً لاسمِه.</li><li>3. الانفصال عن الكرمة يعني الهلاك.</li><li>4. الحياة المثمرة ثمرة اتحاد حي.</li><li>5. العلاقة عضوية ومستمرة.</li></ul>`
+            }
+        ]
+    };
+
+    let currentRound = 1;
+    let activeCardIndex = null;
+    let completedState = { 1: [false, false], 2: [false, false], 3: [false, false] };
+    let totalScore = 0;
+
+    // قوالب SVG احترافية للكتب والرموز المسيحية في الخلفية
+    const bibleSvgTemplates = [
+        // كتاب مقدس مفتوح
+        `<svg viewBox="0 0 100 100" fill="none" stroke="#38bdf8" stroke-width="4"><path d="M15 35 Q50 20 85 35 L85 75 Q50 60 15 75 Z"/><path d="M50 25 L50 70" stroke-width="5"/></svg>`,
+        // صليب متوهج
+        `<svg viewBox="0 0 100 100" fill="#fbbf24"><rect x="42" y="15" width="16" height="70" rx="4"/><rect x="20" y="37" width="60" height="16" rx="4"/></svg>`,
+        // حمامة (سلام / روح قدس) مبسطة
+        `<svg viewBox="0 0 100 100" fill="#38bdf8"><path d="M50 30 Q70 15 90 35 Q75 45 60 40 Q55 60 30 75 Q40 55 50 45 Z"/></svg>`
+    ];
+
+    function initAnimatedBibleBackground() {
+        const layer = document.getElementById('bibleBgLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        for (let i = 0; i < 14; i++) {
+            const item = document.createElement('div');
+            item.className = 'bible-svg-item';
+            item.innerHTML = bibleSvgTemplates[i % bibleSvgTemplates.length];
+            
+            const startTx = -2 + Math.random() * 4;
+            const endTx = -2 + Math.random() * 4;
+            const dur = 22 + Math.random() * 18;
+            const delay = -(Math.random() * dur);
+            const scale = 0.5 + Math.random() * 0.9;
+            const size = 50 + Math.random() * 40;
+
+            item.style.setProperty('--tx-start', startTx);
+            item.style.setProperty('--tx-end', endTx);
+            item.style.width = `${size}px`;
+            item.style.height = `${size}px`;
+            item.style.left = `${Math.random() * 95}%`;
+            item.style.transform = `scale(${scale})`;
+            item.style.animationDuration = `${dur}s`;
+            item.style.animationDelay = `${delay}s`;
+
+            layer.appendChild(item);
+        }
+    }
+
+    function playHorn() {
+        try {
+            new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play();
+        } catch(e) {
+            console.log('Audio error', e);
+        }
+    }
+
+    function switchRound(r) {
+        currentRound = r;
+        for (let idx = 1; idx <= 3; idx++) {
+            const btn = document.getElementById(`btn-r${idx}`);
+            if (btn) {
+                btn.className = `round-btn ${idx === r ? 'active' : ''}`;
+            }
+        }
+        renderGrid();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('cardsGridContainer');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const list = roundsData[currentRound] || [];
+        const state = completedState[currentRound] || [false, false];
+
+        for (let idx = 0; idx < list.length; idx++) {
+            const item = list[idx];
+            const isDone = state[idx];
+            const card = document.createElement('div');
+            card.className = `choice-card ${isDone ? 'done' : ''}`;
+            card.innerHTML = `
+                <div class="card-main-title">${isDone ? '✔' : 'أنا هو'}</div>
+                <div class="card-sub-info">${isDone ? 'تم الانتهاء' : `الشاهد ${idx + 1}`}</div>
+            `;
+            if (!isDone) {
+                card.onclick = (function(i, it) {
+                    return function() {
+                        openCardModal(i, it);
+                    };
+                })(idx, item);
+            }
+            grid.appendChild(card);
+        }
+        updateScoreBar();
+    }
+
+    function openCardModal(idx, item) {
+        activeCardIndex = idx;
+        const teamNames = { 1: 'الدور الأول (الفريق الأول)', 2: 'الدور الثاني (الفريق الثاني)', 3: 'الدور الثالث (تبادل/مفتوح)' };
+        const badge = document.getElementById('m-team-badge');
+        const refText = document.getElementById('m-ref-text');
+        if (badge) badge.innerText = teamNames[currentRound];
+        if (refText) refText.innerText = item.ref;
+        
+        const ans1 = document.getElementById('ans-1');
+        const ans5 = document.getElementById('ans-5');
+        const ans15 = document.getElementById('ans-15');
+        if (ans1) ans1.innerHTML = item.ans1;
+        if (ans5) ans5.innerHTML = item.ans5;
+        if (ans15) ans15.innerHTML = item.ans15;
+
+        const ansIds = ['ans-1', 'ans-5', 'ans-15'];
+        for (let i = 0; i < ansIds.length; i++) {
+            const el = document.getElementById(ansIds[i]);
+            if (el) el.style.display = 'none';
+        }
+
+        const modal = document.getElementById('challengeModal');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function toggleAnswerBox(targetId) {
+        const box = document.getElementById(targetId);
+        if (box) {
+            box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+        }
+    }
+
+    function closeModalToGrid() {
+        const modal = document.getElementById('challengeModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        activeCardIndex = null;
+    }
+
+    function gradeAnswer(passed) {
+        if (activeCardIndex !== null && completedState[currentRound] && !completedState[currentRound][activeCardIndex]) {
+            completedState[currentRound][activeCardIndex] = true;
+            if (passed) {
+                totalScore++;
+            }
+        }
+        closeModalToGrid();
+        renderGrid();
+    }
+
+    function updateScoreBar() {
+        const sb = document.getElementById('scoreBarText');
+        if (sb) {
+            sb.innerText = `النقاط المقيمة: ${totalScore} / 6`;
+        }
+    }
+
+    window.onload = function() {
+        initAnimatedBibleBackground();
+        renderGrid();
+    };
+</script>
+</body>
+</html>

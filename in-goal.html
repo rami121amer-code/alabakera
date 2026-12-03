@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>في الجوون ⚽ | مسابقة العباقرة Ultra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-dark: #030a16;
+            --bg-card: rgba(10, 25, 47, 0.85);
+            --gray-light: #ffffff;
+            --text-main: #f8fafc;
+            --accent-blue: #2563eb;
+            --accent-cyan: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.6);
+            --danger: #ef4444;
+            --border-blue: rgba(56, 189, 248, 0.4);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            color: var(--text-main); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+
+        #quantum-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* صور الأسطورتين رونالدو وصلاح في الخلفية بوضوح تام وحركة طافية */
+        .player-bg-img {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 80vh;
+            max-height: 700px;
+            object-fit: contain;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.65; /* زنة وضوح عالية لتكون ظاهرة بوضوح */
+            filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.6)) contrast(1.15);
+            transition: all 0.5s ease;
+        }
+
+        .player-ronaldo {
+            left: 10px;
+            animation: floatRonaldo 9s ease-in-out infinite alternate;
+        }
+
+        .player-salah {
+            right: 10px;
+            animation: floatSalah 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatRonaldo {
+            0% { transform: translateY(-52%) rotate(-1deg) scale(1); }
+            100% { transform: translateY(-48%) rotate(2deg) scale(1.03); }
+        }
+
+        @keyframes floatSalah {
+            0% { transform: translateY(-48%) rotate(1deg) scale(1); }
+            100% { transform: translateY(-52%) rotate(-2deg) scale(1.03); }
+        }
+
+        .ambient-orb {
+            position: fixed;
+            width: 550px;
+            height: 550px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, rgba(56, 189, 248, 0.12) 50%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            animation: orbFloat 12s ease-in-out infinite alternate;
+            filter: blur(50px);
+            pointer-events: none;
+        }
+
+        @keyframes orbFloat {
+            0% { transform: translate(-55%, -45%) scale(0.9); }
+            100% { transform: translate(-45%, -55%) scale(1.2); }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 960px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-blue);
+            border-radius: 32px;
+            padding: 35px;
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.9), 
+                0 0 40px rgba(56, 189, 248, 0.25),
+                inset 0 1px 2px rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease;
+        }
+
+        .header-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 40%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+            text-shadow: 0 4px 25px rgba(0, 0, 0, 0.8);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .rounds-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .round-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            border: 1.5px solid rgba(56, 189, 248, 0.3);
+            padding: 18px 10px;
+            border-radius: 18px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .round-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .round-btn:hover::before { left: 100%; }
+
+        .round-btn:hover {
+            background: linear-gradient(135deg, #ffffff, var(--accent-cyan));
+            color: #030a16;
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 30px var(--accent-glow);
+            border-color: #ffffff;
+        }
+
+        .round-btn:active { transform: translateY(-3px) scale(0.98); }
+
+        .round-btn.visited {
+            background: rgba(15, 23, 42, 0.7);
+            color: #64748b;
+            border-color: rgba(255, 255, 255, 0.08);
+            opacity: 0.6;
+        }
+
+        .game-screen { display: none; }
+
+        .category-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffffff, var(--accent-cyan));
+            color: #030a16;
+            font-size: 1.25rem;
+            font-weight: 900;
+            padding: 10px 30px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 25px var(--accent-glow);
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        .question-box {
+            font-size: 1.65rem;
+            font-weight: 800;
+            background: rgba(3, 10, 22, 0.85);
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 24px;
+            padding: 35px 25px;
+            margin: 20px 0;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9), 0 0 30px rgba(56, 189, 248, 0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        .timer-box {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1.5px solid var(--accent-cyan);
+            display: inline-block;
+            padding: 8px 35px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .timer-red { 
+            background: var(--danger) !important; 
+            color: #ffffff !important; 
+            border-color: #f87171 !important;
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.9) !important;
+            animation: shake 0.4s infinite, pulseDanger 0.8s infinite alternate;
+        }
+
+        .answer-box {
+            display: none;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.95), rgba(15, 23, 42, 0.95));
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
+            margin: 25px 0;
+            font-size: 1.85rem;
+            font-weight: 900;
+            border-right: 10px solid var(--accent-cyan);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(56, 189, 248, 0.3);
+            animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .btn-custom {
+            padding: 14px 28px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            font-weight: 800;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-custom:hover { transform: translateY(-4px) scale(1.02); }
+        .btn-custom:active { transform: translateY(0); }
+
+        .btn-main { background: rgba(255, 255, 255, 0.1); color: #ffffff; text-decoration: none; display: inline-block; }
+        .btn-main:hover { background: rgba(255, 255, 255, 0.22); box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2); }
+        .btn-blue { background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan)); color: #ffffff; border-color: var(--accent-cyan); }
+        .btn-blue:hover { background: linear-gradient(135deg, #3b82f6, #0284c7); box-shadow: 0 8px 25px var(--accent-glow); }
+        .btn-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.5); }
+        .btn-danger:hover { background: var(--danger); color: #ffffff; box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6); }
+
+        .horn-btn {
+            position: fixed; 
+            top: 20px; 
+            left: 20px; 
+            z-index: 9999; 
+            background: linear-gradient(135deg, #ef4444, #b91c1c); 
+            color: #ffffff; 
+            border: 1.5px solid rgba(255, 255, 255, 0.4); 
+            padding: 12px 22px; 
+            border-radius: 50px; 
+            font-weight: bold; 
+            font-size: 16px; 
+            cursor: pointer; 
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+            transition: 0.3s;
+        }
+        .horn-btn:hover { transform: scale(1.1) rotate(-3deg); box-shadow: 0 0 35px rgba(239, 68, 68, 0.9); }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6) rotateX(20deg); opacity: 0; }
+            100% { transform: scale(1) rotateX(0); opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(30px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px var(--accent-glow); }
+            100% { box-shadow: 0 0 35px var(--accent-glow), 0 0 15px #ffffff; }
+        }
+
+        @keyframes pulseDanger {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.04); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        @media (max-width: 1100px) {
+            .player-bg-img { height: 50vh; opacity: 0.35; }
+            .player-ronaldo { left: -30px; }
+            .player-salah { right: -30px; }
+        }
+        @media (max-width: 700px) {
+            .rounds-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .question-box { font-size: 1.3rem; padding: 25px 15px; }
+            .main-container { padding: 20px; width: 95% }
+            .player-bg-img { display: none; }
+        }
+        @media (max-width: 480px) {
+            .rounds-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body id="body-wrapper">
+    <canvas id="quantum-canvas"></canvas>
+    <div class="ambient-orb"></div>
+
+    <!-- صور رونالدو وصلاح الجديدة بوضوح عالٍ وحركة طافية على الجانبين -->
+    <img src="https://upload.wikimedia.org/wikipedia/commons/8/8c/Cristiano_Ronaldo_2018.jpg" alt="Ronaldo" class="player-bg-img player-ronaldo">
+    <img src="https://mediaaws-live.almasryalyoum.com/almasryalyoum/uploads/images/2025/12/10/thumbs/600x600/1492508.jpg" alt="Salah" class="player-bg-img player-salah">
+
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" class="horn-btn">🚨 صفارة</button>
+
+    <div class="main-container" id="mainCard">
+        <div id="selection-screen">
+            <h1 class="header-title"><span>⚽</span> في الجوون</h1>
+            <div class="rounds-grid" id="rounds-grid"></div>
+            <a href="index.html" class="btn-custom btn-main">العودة للقائمة الرئيسية 🏠</a>
+            <button class="btn-custom btn-danger" onclick="resetRounds()">تصفير الكروت 🔄</button>
+        </div>
+
+        <div id="game-screen" class="game-screen">
+            <div style="text-align: right;">
+                <button class="btn-custom btn-main" onclick="backToSelection()">العودة للاختيار 🔙</button>
+            </div>
+
+            <div class="timer-box" id="timer">30</div>
+            <br>
+            <button class="btn-custom btn-blue" onclick="startTimer()">بدء التايمر ▶️</button>
+
+            <br><br>
+            <div class="category-badge" id="category-badge">⚽ تحدي الكرويين</div>
+
+            <div class="question-box" id="question-display"></div>
+
+            <button class="btn-custom btn-blue" onclick="showAnswer()">كشف الإجابة 💡</button>
+
+            <div class="answer-box" id="answer-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // محرك الخلفية الجسيمات باللون الأزرق والأبيض
+        const canvas = document.getElementById('quantum-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let mouse = { x: -1000, y: -1000, active: false };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+        });
+        window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+        class QuantumParticle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.z = Math.random() * 2 + 0.5;
+                this.vx = (Math.random() - 0.5) * 0.8 * this.z;
+                this.vy = (Math.random() - 0.5) * 0.8 * this.z;
+                this.size = Math.random() * 2.2 * this.z;
+                this.alpha = Math.random() * 0.6 + 0.2;
+                this.color = Math.random() > 0.5 ? '#ffffff' : '#38bdf8';
+                this.angle = Math.random() * Math.PI * 2;
+                this.pulseSpeed = 0.02 + Math.random() * 0.03;
+            }
+            update() {
+                this.angle += this.pulseSpeed;
+                this.x += this.vx + Math.cos(this.angle) * 0.3;
+                this.y += this.vy + Math.sin(this.angle) * 0.3;
+
+                if (mouse.active) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 180) {
+                        let force = (180 - dist) / 180;
+                        this.x -= (dx / dist) * force * 2.5;
+                        this.y -= (dy / dist) * force * 2.5;
+                    }
+                }
+
+                if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha * (0.5 + 0.5 * Math.sin(this.angle));
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 110; i++) {
+            particles.push(new QuantumParticle());
+        }
+
+        function animateCanvas() {
+            ctx.fillStyle = 'rgba(3, 10, 22, 0.25)';
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 110) {
+                        ctx.save();
+                        ctx.globalAlpha = (1 - dist / 110) * 0.25;
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        const cardEl = document.getElementById('mainCard');
+        window.addEventListener('mousemove', (e) => {
+            let cx = window.innerWidth / 2;
+            let cy = window.innerHeight / 2;
+            let rotX = (e.clientY - cy) / 45;
+            let rotY = (cx - e.clientX) / 45;
+            cardEl.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        });
+        window.addEventListener('mouseleave', () => {
+            cardEl.style.transform = `rotateX(0deg) rotateY(0deg)`;
+        });
+
+        // --- مصفوفة الـ 20 سؤالاً كروياً ---
+        const roundsData = [
+            { id: 1, question: "لاعب لعب في جمهورية شبين ثم حرس الحدود ثم زد ثم بيراميدز؟", answer: "زيكو" },
+            { id: 2, question: "ما هو أول نادي أوروبي يحصل على كل البطولات القارية المتاحة في كرة القدم حتى عام 2025؟", answer: "تشيلسي" },
+            { id: 3, question: "من هو المدرب الوحيد الحاصل على كأس الأمم الإفريقية لكرة القدم ثلاث مرات متتالية؟", answer: "حسن شحاتة" },
+            { id: 4, question: "ما هو تقريباً حجم كورة الجولف؟", answer: "45.93 ملم" },
+            { id: 5, question: "من هو المنتخب الفائز بكوبا أمريكا لكرة القدم عام 2021؟", answer: "الأرجنتين" },
+            { id: 6, question: "لاعب لعب في المغرب الفاسي والهلال السعودي ثم لانس الفرنسي ثم الزمالك المصري ثم الجزيرة ثم الريان ثم الأهلي المصري؟", answer: "أشرف بن شرقي" },
+            { id: 7, question: "ما هي سعة ملعب الأنفيلد تقريباً؟", answer: "61,276 متفرج" },
+            { id: 8, question: "من هو رئيس نادي الزمالك؟", answer: "حسين لبيب" },
+            { id: 9, question: "كم عدد أهداف محمد صلاح حتى الآن تقريباً؟", answer: "408 هدف" },
+            { id: 10, question: "ما هي سعة ملعب نادي ريال مدريد (سانتياغو برنابيو) تقريباً؟", answer: "78,297 متفرج" },
+            { id: 11, question: "ما هو المنتخب الوحيد الذي شارك في جميع نسخ كأس العالم عبر التاريخ دون غياب؟", answer: "منتخب البرازيل 🇧🇷" },
+            { id: 12, question: "من هو اللاعب صاحب الرقم القياسي في عدد الألقاب بدوري أبطال أوروبا برصيد 6 ألقاب؟", answer: "داني كارفاخال / لوكا مودريتش / توني كروس" },
+            { id: 13, question: "ملعب يُلقب بـ 'ماراكانا' الشهير، في أي دولة يقع؟", answer: "البرازيل (ريو دي جانيرو) 🇧🇷" },
+            { id: 14, question: "من هو الهداف التاريخي لبطولة كأس العالم برصيد 16 هدفاً؟", answer: "ميروسلاف كلوزه (ألمانيا) 🇩🇪" },
+            { id: 15, question: "لاعب مصري حصل على هداف الدوري الإنجليزي الممتاز (البريميرليج) 3 مرات؟", answer: "محمد صلاح 🇪🇬" },
+            { id: 16, question: "ما هو النادي الإفريقي الذي حصل على لقب 'نادي القرن في إفريقيا'؟", answer: "النادي الأهلي المصري 🦅" },
+            { id: 17, question: "من هو اللاعب صاحب أسرع هدف في تاريخ كأس العالم (بعد 11 ثانية فقط)؟", answer: "هاكان شوكور (تركيا) 🇹🇷" },
+            { id: 18, question: "ما هي الدولة التي استضافت أول بطولة لكأس العالم عام 1930 وفازت بلقبها؟", answer: "الأوروغواي 🇺🇾" },
+            { id: 19, question: "مدرب فاز بدوري أبطال أوروبا مع فريقين مختلفين (بورتو وإنتر ميلان) ويُلقب بـ 'السبيشل ون'؟", answer: "جوزيه مورينيو 🇵🇹" },
+            { id: 20, question: "لاعب لعب لأندية: مالمو، أياكس، يوفنتوس، إنتر ميلان، برشلونة، ميلان، باريس سان جيرمان، ومانشستر يونايتد؟", answer: "زلاتان إبراهيموفيتش 🇸🇪" }
+        ];
+
+        let currentRound = 0;
+        let timerInterval;
+        let timeLeft = 30;
+
+        window.onload = function() { renderGrid(); };
+
+        function renderGrid() {
+            const grid = document.getElementById('rounds-grid');
+            grid.innerHTML = '';
+            roundsData.forEach((round, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'round-btn';
+                btn.innerText = `سؤال ${round.id} ⚽`;
+                if (localStorage.getItem('football_round_' + round.id)) btn.classList.add('visited');
+                btn.onclick = () => openRound(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openRound(index) {
+            currentRound = index;
+            const data = roundsData[index];
+
+            document.getElementById('question-display').innerText = data.question;
+            document.getElementById('answer-box').innerText = "الإجابة: " + data.answer;
+
+            document.getElementById('answer-box').style.display = 'none';
+            document.getElementById('selection-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+
+            resetTimer();
+            localStorage.setItem('football_round_' + data.id, 'true');
+        }
+
+        function backToSelection() {
+            clearInterval(timerInterval);
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('selection-screen').style.display = 'block';
+            renderGrid();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            const timerEl = document.getElementById('timer');
+            timerEl.classList.remove('timer-red');
+            timerEl.innerText = timeLeft;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                if (timeLeft <= 5) timerEl.classList.add('timer-red');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.innerText = "⏰ انتهى الوقت!";
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerText = "30";
+            document.getElementById('timer').classList.remove('timer-red');
+        }
+
+        function showAnswer() {
+            clearInterval(timerInterval);
+            document.getElementById('answer-box').style.display = 'block';
+        }
+
+        function resetRounds() {
+            if (confirm("هل تريد تصفير حالة الجولات الرياضية؟")) {
+                roundsData.forEach(r => localStorage.removeItem('football_round_' + r.id));
+                renderGrid();
+            }
+        }
+    </script>
+</body>
+</html>

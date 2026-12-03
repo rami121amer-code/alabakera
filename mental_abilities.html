@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>قدرات ذهنية | مسابقة العباقرة - السايبر نيون الخارق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-color: #090b10;
+            --panel-color: rgba(22, 27, 38, 0.85);
+            --gray-glow: #38bdf8;
+            --gray-light: #f1f5f9;
+            --white: #ffffff; 
+            --accent-blue: #38bdf8;
+            --cyber-pink: #f43f5e;
+            --cyber-green: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(244, 63, 94, 0.12) 0%, transparent 40%),
+                linear-gradient(rgba(9, 11, 16, 0.94), rgba(9, 11, 16, 0.94));
+            color: var(--white); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px; 
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* خلفية الأشكال والعمليات الرياضية الديناميكية المتقدمة */
+        .math-bg-symbols {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0.18;
+        }
+        .floating-math-item {
+            position: absolute;
+            font-family: monospace;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--accent-blue);
+            animation: floatMathChaos linear infinite;
+            text-shadow: 0 0 10px var(--accent-blue);
+        }
+        @keyframes floatMathChaos {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* آلة حاسبة رقمية سحابية خلفية تطحن الأرقام تلقائياً */
+        .bg-calc-core {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            width: 210px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 12px;
+            z-index: 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+            pointer-events: none;
+            opacity: 0.65;
+        }
+        .calc-screen-bg {
+            background: #020617;
+            color: #38bdf8;
+            font-family: monospace;
+            font-size: 0.85rem;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: left;
+            direction: ltr;
+            height: 55px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+
+        /* ساحة مبارزة الحساب في الخلفية (حرب بوتين حسابيين) */
+        .bg-math-duel-arena {
+            position: fixed;
+            bottom: 30px;
+            left: 40px;
+            width: 320px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            border-radius: 16px;
+            padding: 12px;
+            z-index: 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.2);
+            pointer-events: none;
+            opacity: 0.75;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .duel-bot {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .duel-bot.blue { color: #38bdf8; }
+        .duel-bot.pink { color: #f43f5e; }
+        .duel-vs {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fbbf24;
+            animation: pulseVs 1s infinite alternate;
+        }
+        @keyframes pulseVs {
+            0% { transform: scale(0.9); text-shadow: 0 0 5px #fbbf24; }
+            100% { transform: scale(1.15); text-shadow: 0 0 15px #fbbf24; }
+        }
+
+        /* الشخصية الظريفة من الأعلى */
+        .peeking-character {
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 1000;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .peeking-character.peek {
+            transform: translateX(-50%) translateY(120px);
+        }
+
+        .char-body {
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            width: 120px;
+            height: 90px;
+            background: linear-gradient(135deg, #334155, #0f172a);
+            border-bottom-left-radius: 60px;
+            border-bottom-right-radius: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--gray-glow);
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+        }
+
+        .eyes-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 5px;
+        }
+
+        .eye {
+            width: 18px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil {
+            width: 8px;
+            height: 10px;
+            background: #000;
+            border-radius: 50%;
+            position: absolute;
+            top: 6px;
+            left: 5px;
+            animation: lookAround 3s infinite alternate;
+        }
+
+        @keyframes lookAround {
+            0% { transform: translate(0, 0); }
+            30% { transform: translate(4px, 2px); }
+            60% { transform: translate(-4px, -2px); }
+            100% { transform: translate(2px, -2px); }
+        }
+
+        .hand {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: #475569;
+            border-radius: 50%;
+            bottom: -5px;
+            border: 1px solid var(--gray-glow);
+        }
+
+        .hand.left { left: 10px; }
+        .hand.right { right: 10px; }
+
+        .peeking-character.peek .hand.left {
+            animation: waveHighLeft 0.5s infinite alternate ease-in-out;
+        }
+        .peeking-character.peek .hand.right {
+            animation: waveHighRight 0.5s infinite alternate ease-in-out;
+            animation-delay: 0.2s;
+        }
+
+        @keyframes waveHighLeft {
+            0% { transform: translate(-15px, -15px) rotate(-20deg); }
+            100% { transform: translate(-25px, -35px) rotate(-60deg) scale(1.2); }
+        }
+
+        @keyframes waveHighRight {
+            0% { transform: translate(15px, -15px) rotate(20deg); }
+            100% { transform: translate(25px, -35px) rotate(60deg) scale(1.2); }
+        }
+
+        .thought-bubble {
+            position: absolute;
+            top: 15px;
+            right: -210px;
+            background: var(--white);
+            color: var(--bg-color);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 900;
+            box-shadow: 0 4px 20px rgba(56,189,248,0.5);
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .thought-bubble::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -10px;
+            transform: translateY(-50%);
+            border-width: 10px 12px 10px 0;
+            border-style: solid;
+            border-color: transparent var(--white) transparent transparent;
+        }
+
+        .peeking-character.peek .thought-bubble {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        h1 {
+            color: var(--gray-light);
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            text-align: center;
+            z-index: 1;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+            border-bottom: 2px solid var(--gray-glow);
+            padding-bottom: 10px;
+        }
+
+        .grid-container { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 15px; 
+            width: 100%; 
+            max-width: 850px; 
+            z-index: 1;
+        }
+
+        .q-btn { 
+            background: var(--panel-color); 
+            border: 2px solid rgba(56, 189, 248, 0.4); 
+            color: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            font-size: 1.3rem;
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        .q-btn:hover { 
+            background: var(--gray-glow); 
+            color: var(--bg-color); 
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.8);
+        }
+
+        .q-btn.chosen { 
+            background: #090a0d; 
+            border-color: #334155;
+            color: #475569;
+            opacity: 0.4; 
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+        }
+        
+        #display-area { 
+            background: var(--panel-color); 
+            padding: 35px; 
+            border-radius: 20px; 
+            border: 3px solid var(--gray-glow); 
+            text-align: center; 
+            width: 90%; 
+            max-width: 650px; 
+            margin-top: 20px; 
+            display: none; 
+            z-index: 1;
+            box-shadow: 0 15px 40px rgba(56, 189, 248, 0.3);
+            backdrop-filter: blur(12px);
+        }
+
+        #question-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1.6;
+            color: var(--white);
+        }
+
+        .back-btn { 
+            margin-top: 25px; 
+            background: rgba(255,255,255,0.05); 
+            border: 2px solid var(--gray-glow); 
+            padding: 10px 25px; 
+            color: var(--white); 
+            cursor: pointer; 
+            border-radius: 10px; 
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--gray-glow);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+        }
+
+        #show-ans-btn {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--gray-glow);
+        }
+
+        #answer-text { 
+            display: none; 
+            margin-top: 20px; 
+            color: #38bdf8; 
+            font-size: 1.6rem; 
+            font-weight: 900; 
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed var(--gray-glow);
+        }
+
+        .horn-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.5);
+            transition: 0.3s;
+        }
+        .horn-btn:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(239,68,68,0.8); }
+
+        @media(max-width: 900px) {
+            .bg-calc-core, .bg-math-duel-arena { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <button class="horn-btn" onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()">🚨 صفارة</button>
+
+    <!-- علامات حسابية متطايرة في الخلفية -->
+    <div class="math-bg-symbols" id="mathSymbolsLayer"></div>
+
+    <!-- آلة حاسبة خلفية ذكية تطحن العمليات تلقائياً -->
+    <div class="bg-calc-core">
+        <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; font-weight: bold;">CALC-CORE // LIVE</div>
+        <div class="calc-screen-bg" id="bgCalcScreen">
+            <span id="calcLine1">142 × 38 = 5396</span>
+            <span id="calcLine2">√1024 = 32 | MOD 7</span>
+        </div>
+    </div>
+
+    <!-- ساحة مبارزة الحساب بين بوتين في الخلفية -->
+    <div class="bg-math-duel-arena">
+        <div class="duel-bot blue" id="botBlue">
+            <div>CYBER-A</div>
+            <div style="font-size: 1rem; font-weight: 900;" id="scoreBlue">120</div>
+        </div>
+        <div class="duel-vs">VS</div>
+        <div class="duel-bot pink" id="botPink">
+            <div>NEO-B</div>
+            <div style="font-size: 1rem; font-weight: 900;" id="scorePink">118</div>
+        </div>
+    </div>
+
+    <!-- الشخصية الظريفة -->
+    <div class="peeking-character" id="peeker">
+        <div class="char-body">
+            <div class="thought-bubble" id="thoughtText">هات ورقة وقلم وركز! 📝</div>
+            <div class="eyes-container">
+                <div class="eye"><div class="pupil"></div></div>
+                <div class="eye"><div class="pupil"></div></div>
+            </div>
+            <div class="hand left"></div>
+            <div class="hand right"></div>
+        </div>
+    </div>
+
+    <h1>🧠 قدرات ذهنية (مستوى إعدادي)</h1>
+    <div class="grid-container" id="grid"></div>
+
+    <div id="display-area">
+        <h2 id="question-text"></h2>
+        <button id="show-ans-btn" class="back-btn" onclick="showAnswer()">إظهار الحل النموذجي ✅</button>
+        <div id="answer-text"></div>
+        <br>
+        <button class="back-btn" onclick="hideQuestion()">العودة للأسئلة 🔙</button>
+    </div>
+
+    <br>
+    <button class="back-btn" onclick="window.location.href='index.html'">العودة للقائمة الرئيسية 🏠</button>
+
+<script>
+    // توليد رموز حسابية متحركة في الخلفية
+    const mathSyms = ['+', '-', '×', '÷', '=', '%', '√', 'π', '∑', 'Δ', '∫', '2^n', 'MOD'];
+    const layer = document.getElementById('mathSymbolsLayer');
+    for(let i=0; i<18; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-math-item';
+        span.innerText = mathSyms[Math.floor(Math.random() * mathSyms.length)];
+        span.style.left = `${Math.random() * 95}%`;
+        span.style.animationDuration = `${12 + Math.random() * 15}s`;
+        span.style.animationDelay = `-${Math.random() * 15}s`;
+        span.style.fontSize = `${1.2 + Math.random() * 2}rem`;
+        layer.appendChild(span);
+    }
+
+    // محاكي الحاسبة الخلفية الديناميكي
+    setInterval(() => {
+        const a = Math.floor(Math.random() * 899) + 100;
+        const b = Math.floor(Math.random() * 89) + 10;
+        const ops = ['×', '+', '-', '÷'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let res = 0;
+        if(op === '×') res = a * b;
+        else if(op === '+') res = a + b;
+        else if(op === '-') res = a - b;
+        else res = (a / b).toFixed(2);
+        
+        const l1 = document.getElementById('calcLine1');
+        const l2 = document.getElementById('calcLine2');
+        if(l1 && l2) {
+            l1.innerText = `${a} ${op} ${b} = ${res}`;
+            l2.innerText = `HEX: 0x${Math.floor(res).toString(16).toUpperCase()} | ALU: OK`;
+        }
+    }, 1800);
+
+    // مبارزة الحساب الخلفية بين البوتين
+    let sBlue = 120, sPink = 118;
+    setInterval(() => {
+        if(Math.random() > 0.4) {
+            sBlue += Math.floor(Math.random() * 5);
+        } else {
+            sPink += Math.floor(Math.random() * 5);
+        }
+        const sb = document.getElementById('scoreBlue');
+        const sp = document.getElementById('scorePink');
+        if(sb) sb.innerText = sBlue;
+        if(sp) sp.innerText = sPink;
+    }, 2200);
+
+    // جمل ذكية ومناسبة للقدرات الذهنية
+    const allPhrases = [
+        "هات ورقة وقلم واشتغل! 📝", "شغل المخ.. مفيش آلة حاسبة! 🧠", "فكر بهدوء قبل ما تهبد 🧐", 
+        "سؤال محتاج تركيز عالي 🎯", "يا ترى هتحلها في كام ثانية؟ ⏱️", "التفكير اللوجستي في أصله 💡",
+        "ركز في الأرقام كويس 🔍", "جامد جداً لو جبتها من أول مرة 💪", "شغل الدماغ يا بطل 🧩"
+    ];
+
+    let availablePhrases = [...allPhrases];
+
+    function getRandomPhrase() {
+        if (availablePhrases.length === 0) availablePhrases = [...allPhrases];
+        const index = Math.floor(Math.random() * availablePhrases.length);
+        return availablePhrases.splice(index, 1)[0];
+    }
+
+    // مؤثر صوتي خفيف
+    function playSound() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, ctx.currentTime);
+            osc.frequency.exponentialRampValueAtTime(200, ctx.currentTime + 0.15);
+            
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampValueAtTime(0.01, ctx.currentTime + 0.15);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            osc.start();
+            osc.stop(ctx.currentTime + 0.15);
+        } catch(e) {}
+    }
+
+    function triggerPeeker() {
+        const peeker = document.getElementById('peeker');
+        document.getElementById('thoughtText').innerText = getRandomPhrase();
+        playSound();
+        peeker.classList.add('peek');
+        setTimeout(() => {
+            peeker.classList.remove('peek');
+        }, 6000);
+    }
+
+    // الـ 15 مسألة مع التعديل على سؤال الأرقام الحمراء
+    const data = [
+        { 
+            q: "1 + 2 + 3", 
+            a: "6" 
+        },
+        { 
+            q: "50 × 15 + 550 ÷ 5", 
+            a: "860" 
+        },
+        { 
+            q: "ام ديفيد عندها 9 صناديق ومهاب كسر صندوقين من بتوع امه وعم اندرو ادالو 5 وقلو الرب بعت كدا كام صندوق مع ام ديفيد", 
+            a: "9" 
+        },
+        { 
+            q: "4/16/64/...... ما الرقم التالي", 
+            a: "256" 
+        },
+        { 
+            q: "77×7-84÷12", 
+            a: "532" 
+        },
+        { 
+            q: "ايمان كبت كيلو الا ربع لبن في الارض من اصل 9 الا ربع / وانجي حلبت الدموسه وسلفتها 30 كيلو فا كم لبن مع ايمان حاليا...?", 
+            a: "38 كيلو لبن" 
+        },
+        { 
+            q: "444+44/2", 
+            a: "466" 
+        },
+        { 
+            q: "42/32/23/15/8/.....", 
+            a: "2" 
+        },
+        { 
+            q: "36×6+28×8", 
+            a: "440" 
+        },
+        { 
+            q: "هبه عندها ٥٠ فرخه راحت ابتسام استخبت لغايه ما هبه مشيت وموتت ١٢ فرخه من عندها وسوزان صعب عليها هبه فا اتبرعت ل هبه ب ١٥ فرخه و ٣٠ بيضه فا كام فرخه وبيضه مع هبه الان", 
+            a: "٥٣ فرخه و ٣٠ بيضه" 
+        },
+        { 
+            q: "كم ربع ساعة في ثلاثة اسابيع", 
+            a: "2016" 
+        },
+        { 
+            q: "58×9÷3-77=", 
+            a: "97" 
+        },
+        { 
+            q: "30+40+50+60/10=.....", 
+            a: "126" 
+        },
+        { 
+            q: 'ما هو مجموع الارقام الحمراء في السؤال <span style="color: #ef4444; font-weight: bold;">33</span>×7-12÷<span style="color: #ef4444; font-weight: bold;">8</span>', 
+            a: "41" 
+        },
+        { 
+            q: "44×9-48÷6=......", 
+            a: "388" 
+        }
+    ];  
+
+    const grid = document.getElementById('grid');
+    
+    data.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-btn';
+        btn.innerText = i + 1;
+        btn.onclick = () => showQuestion(i, btn);
+        grid.appendChild(btn);
+    });
+
+    function showQuestion(i, btn) {
+        triggerPeeker();
+        document.getElementById('grid').style.display = 'none';
+        document.getElementById('display-area').style.display = 'block';
+        document.getElementById('question-text').innerHTML = data[i].q;
+        document.getElementById('answer-text').innerText = data[i].a;
+        document.getElementById('answer-text').style.display = 'none';
+        document.getElementById('show-ans-btn').style.display = 'inline-block';
+        btn.classList.add('chosen');
+    }
+
+    function showAnswer() {
+        playSound();
+        document.getElementById('answer-text').style.display = 'block';
+        document.getElementById('show-ans-btn').style.display = 'none';
+    }
+
+    function hideQuestion() {
+        document.getElementById('grid').style.display = 'grid';
+        document.getElementById('display-area').style.display = 'none';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جولة الكلمات المعكوسة - إصدار الخارقين</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050811;
+            --card-bg: rgba(17, 24, 39, 0.78);
+            --card-hover-bg: rgba(30, 41, 59, 0.9);
+            --main-dark: #f8fafc;
+            --border-color: rgba(56, 189, 248, 0.35);
+            --sky-accent: #38bdf8;
+            --purple-accent: #a855f7;
+            --green-glow: #34d399;
+            --red-glow: #f87171;
+            --shadow-color: rgba(0, 0, 0, 0.85);
+            --glow-color: rgba(56, 189, 248, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--main-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 25px 15px;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1500px;
+        }
+
+        /* خلفية ديناميكية عميقة متغيرة الألوان والأبعاد */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -4;
+            background: 
+                radial-gradient(circle at 10% 15%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 90% 85%, rgba(168, 85, 247, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(9, 13, 22, 0.95) 0%, rgba(5, 8, 17, 0.99) 100%);
+            animation: cosmicShift 16s ease-in-out infinite alternate;
+        }
+
+        @keyframes cosmicShift {
+            0% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
+            100% { transform: scale(1.08) rotate(3deg); filter: hue-rotate(25deg); }
+        }
+
+        /* شبكة سايبر مائلة ثلاثية الأبعاد متحركة */
+        .cyber-grid {
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 85, 247, 0.06) 1px, transparent 1px);
+            background-size: 55px 55px;
+            z-index: -3;
+            transform: rotateX(65deg) translateY(-80px);
+            animation: cyberFlow 22s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes cyberFlow {
+            0% { transform: rotateX(65deg) translateY(0); }
+            100% { transform: rotateX(65deg) translateY(55px); }
+        }
+
+        /* جزيئات طافية تفاعلية خلفية */
+        .particles-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--sky-accent);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatParticle 12s infinite linear;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.45; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            border: 2px solid var(--border-color);
+            color: #fff;
+            padding: 11px 24px;
+            border-radius: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 100;
+            backdrop-filter: blur(14px);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+        .back-btn:hover {
+            background: var(--sky-accent);
+            color: #030712;
+            border-color: var(--sky-accent);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.45);
+        }
+
+        .main-box {
+            width: 100%;
+            max-width: 880px;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--border-color);
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 25px 65px var(--shadow-color), inset 0 1px 2px rgba(255,255,255,0.15);
+            text-align: center;
+            margin-top: 45px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            text-shadow: 0 0 25px var(--glow-color);
+            letter-spacing: 0.5px;
+        }
+
+        .counter-badge {
+            display: inline-block;
+            background: rgba(30, 41, 59, 0.9);
+            color: var(--sky-accent);
+            padding: 8px 22px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            margin-bottom: 28px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .word-display-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.6));
+            border: 2px solid rgba(56, 189, 248, 0.4);
+            border-radius: 24px;
+            padding: 35px;
+            margin-bottom: 30px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 15px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.3);
+            transform-style: preserve-3d;
+        }
+
+        .word-display-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(56, 189, 248, 0.05), transparent);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        .reversed-letters-label {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .reversed-letters {
+            font-size: 2.7rem;
+            font-weight: 900;
+            color: var(--red-glow);
+            letter-spacing: 8px;
+            margin-bottom: 22px;
+            direction: ltr;
+            text-shadow: 0 0 20px rgba(248, 113, 113, 0.5);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* انيميشن الحروف الفردية عند الظهور */
+        .rev-char {
+            display: inline-block;
+            animation: charPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+            transform: scale(0.3) translateY(20px);
+        }
+
+        @keyframes charPop {
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .original-word {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--green-glow);
+            opacity: 0;
+            transform: scale(0.5) translateY(20px);
+            pointer-events: none;
+            position: absolute;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-shadow: 0 0 25px rgba(52, 211, 153, 0.6);
+        }
+
+        .original-word.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            position: relative;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--sky-accent), #0284c7);
+            color: #030712;
+            border: none;
+            padding: 15px 32px;
+            border-radius: 16px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.35);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1.5px solid rgba(255,255,255,0.3);
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, #7dd3fc, var(--sky-accent));
+            transform: translateY(-5px) scale(1.06);
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.6);
+        }
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.85);
+            color: #fff;
+            border: 2px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.95);
+            border-color: var(--sky-accent);
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(168, 85, 247, 0.35);
+        }
+
+        footer {
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            font-weight: 900;
+            margin-top: 35px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .reversed-letters { font-size: 2rem; letter-spacing: 4px; }
+            .original-word { font-size: 2.3rem; }
+            .main-box { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الخلفيات والفضاء التفاعلي -->
+    <div class="ambient-bg"></div>
+    <div class="cyber-grid"></div>
+    <div class="particles-layer" id="particlesLayer"></div>
+
+    <button class="back-btn" onclick="window.location.href='index.html'">⬅ العودة للرئيسية</button>
+
+    <div class="main-box" id="mainBox">
+        <h1>🔄 الكلمات المعكوسة (إصدار الخارقين)</h1>
+        <div class="counter-badge" id="progressCounter">السؤال 1 من 15</div>
+
+        <div class="word-display-card" id="wordCard">
+            <div class="reversed-letters-label">انطق الحروف معكوسة (استمع جيداً واجمع الكلمة):</div>
+            <div class="reversed-letters" id="reversedText">...</div>
+            <div class="original-word" id="originalText">...</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="revealAnswer()">🔍 إظهار الحل</button>
+            <button class="btn" onclick="nextWord()">السؤال التالي ➡</button>
+        </div>
+    </div>
+
+    <footer>مسابقة عبقرينو اعدادي 2026</footer>
+
+    <script>
+        // توليد جزيئات إضاءة خلفية متحركة
+        const particlesLayer = document.getElementById('particlesLayer');
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = 3 + Math.random() * 5;
+            p.style.width = `${size}px`;
+            p.style.height = `${size}px`;
+            p.style.left = `${Math.random() * 100}vw`;
+            p.style.animationDuration = `${8 + Math.random() * 10}s`;
+            p.style.animationDelay = `-${Math.random() * 10}s`;
+            particlesLayer.appendChild(p);
+        }
+
+        // تأثير 3D 100% متفاعل مع حركة الماوس للبطاقة الرئيسية
+        const mainBox = document.getElementById('mainBox');
+        document.addEventListener('mousemove', (e) => {
+            const rect = mainBox.getBoundingClientRect();
+            const x = e.clientX - (rect.left + rect.width / 2);
+            const y = e.clientY - (rect.top + rect.height / 2);
+            const rotateX = (-y / rect.height) * 12;
+            const rotateY = (x / rect.width) * 12;
+            mainBox.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            mainBox.style.transform = `rotateX(0deg) rotateY(0deg)`;
+        });
+
+        const wordsData = [
+            { word: "سفينة", rev: "ة ن ي ف س" },
+            { word: "مثابرة", rev: "ة ر ب ا ث م" },
+            { word: "مسافر", rev: "ر ف ا س م" },
+            { word: "رومانسية", rev: "ة ي س ن ا م و ر" },
+            { word: "تلسكوب", rev: "ب و ك س ل ت" },
+            { word: "مغامرة", rev: "ة ر م ا غ م" },
+            { word: "شارع", rev: "ع ا ر ش" },
+            { word: "موسيقى", rev: "ى ق ي س و م" },
+            { word: "سحابة", rev: "ة ب ا ح س" },
+            { word: "بركان", rev: "ن ا ك ر ب" },
+            { word: "طائرة", rev: "ة ر ا ئ ط" },
+            { word: "مصباح", rev: "ح ا ب ص م" },
+            { word: "عصفور", rev: "ر و ف ص ع" },
+            { word: "مهرجان", rev: "ن ا ج ر ه م" },
+            { word: "دراجة", rev: "ة ج ا ر د" }
+        ];
+
+        let currentIndex = 0;
+
+        function playPopSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(750, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch(e) {}
+        }
+
+        function loadWord() {
+            playPopSound();
+            const currentObj = wordsData[currentIndex];
+            document.getElementById('progressCounter').innerText = `السؤال ${currentIndex + 1} من ${wordsData.length}`;
+            
+            const revContainer = document.getElementById('reversedText');
+            revContainer.innerHTML = '';
+            currentObj.rev.split(' ').forEach((ch, idx) => {
+                const span = document.createElement('span');
+                span.className = 'rev-char';
+                span.style.animationDelay = `${idx * 0.05}s`;
+                span.innerText = ch;
+                revContainer.appendChild(span);
+            });
+
+            const origEl = document.getElementById('originalText');
+            origEl.innerText = currentObj.word;
+            origEl.classList.remove('show');
+        }
+
+        function revealAnswer() {
+            playPopSound();
+            document.getElementById('originalText').classList.add('show');
+        }
+
+        function nextWord() {
+            currentIndex = (currentIndex + 1) % wordsData.length;
+            loadWord();
+        }
+
+        window.onload = loadWord;
+    </script>
+</body>
+</html>

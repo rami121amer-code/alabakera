@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شخصيات كتابية وتقليد - تنور وتعلّم Ultra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #030712;
+            --blue-soft: #3b82f6;
+            --blue-dark: #1d4ed8;
+            --text-dark: #f8fafc;
+            --gold: #f59e0b;
+            --green-glow: #10b981;
+            --cyber-blue: #60a5fa;
+            --shadow-soft: 0 15px 35px -5px rgba(59, 130, 246, 0.35), 0 10px 15px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1400px;
+        }
+
+        #cyber-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, rgba(30, 58, 138, 0.12) 50%, transparent 75%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            filter: blur(65px);
+            animation: orbFloat 10s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes orbFloat {
+            0% { transform: translate(-52%, -48%) scale(0.95); opacity: 0.6; }
+            100% { transform: translate(-48%, -52%) scale(1.2); opacity: 0.9; }
+        }
+
+        .horn-btn {
+            position: fixed;
+            top: 20px; left: 20px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6), inset 0 2px 5px rgba(255,255,255,0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+        .horn-btn:hover { transform: scale(1.12) rotate(-3deg); box-shadow: 0 0 40px rgba(239, 68, 68, 0.9); }
+        .horn-btn:active { transform: scale(0.95); }
+
+        .home-float-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.75);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(14px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .home-float-btn:hover {
+            background: var(--blue-soft);
+            color: #ffffff;
+            border-color: #fff;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .header-title {
+            z-index: 2;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 2.5rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: linear-gradient(135deg, #fff 40%, var(--cyber-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
+        }
+
+        /* شبكة الكروت */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            direction: rtl;
+            gap: 16px;
+            max-width: 940px;
+            width: 100%;
+            margin: auto;
+            z-index: 2;
+            transform-style: preserve-3d;
+        }
+
+        .btn {
+            position: relative;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #f8fafc;
+            padding: 24px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1.6rem;
+            font-weight: 900;
+            box-shadow: var(--shadow-soft), inset 0 1px 1px rgba(255,255,255,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before { left: 100%; }
+
+        .btn.visited {
+            background: rgba(6, 95, 70, 0.55);
+            border-color: rgba(52, 211, 153, 0.5);
+            color: #d1fae5;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn:hover {
+            transform: translateY(-8px) scale(1.06) translateZ(15px);
+            border-color: var(--cyber-blue);
+            background: rgba(30, 41, 59, 0.85);
+            color: #fff;
+            box-shadow: 0 20px 35px -5px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn.visited:hover {
+            border-color: #34d399;
+            background: rgba(4, 120, 87, 0.7);
+        }
+
+        .btn:active { transform: translateY(-2px) scale(0.98); }
+
+        /* نافذة عرض التحدي */
+        #player-area {
+            display: none;
+            background: rgba(15, 23, 42, 0.88);
+            color: #f8fafc;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px 35px;
+            border-radius: 32px;
+            border: 2px solid rgba(59, 130, 246, 0.4);
+            max-width: 660px;
+            width: 100%;
+            margin: auto;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(255,255,255,0.2);
+            z-index: 10;
+            text-align: center;
+            animation: areaAppear 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes areaAppear {
+            from { opacity: 0; transform: scale(0.7) translateY(30px) rotateX(15deg); }
+            to { opacity: 1; transform: scale(1) translateY(0) rotateX(0deg); }
+        }
+
+        .mode-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .mode-badge.imitation {
+            background: rgba(168, 85, 247, 0.2);
+            color: #e9d5ff;
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        #challenge-display {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: #fff;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.5), rgba(15, 23, 42, 0.8));
+            padding: 22px;
+            border-radius: 20px;
+            border: 1px dashed rgba(96, 165, 250, 0.5);
+            margin: 15px 0;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .hint-box {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #4ade80;
+            padding: 16px 18px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 14px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: right;
+        }
+
+        .hint-box span { font-size: 1.4rem; }
+
+        .lesson-box {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(120, 53, 15, 0.25));
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            color: #fde68a;
+            padding: 16px 18px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 14px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: right;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+        }
+
+        .lesson-box span { font-size: 1.4rem; }
+
+        .timer-box {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #ef4444;
+            margin: 12px 0;
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+
+        .timer-red { animation: shakeTimer 0.4s infinite; }
+        @keyframes shakeTimer { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .action-btn {
+            padding: 14px 34px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 900;
+            font-size: 1.15rem;
+            color: #ffffff;
+            margin: 6px 6px;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.6);
+        }
+
+        .action-btn.back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .action-btn.back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .reset-grid-wrapper {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .reset-btn {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        .reset-btn:hover { background: #ef4444; color: #fff; transform: translateY(-2px); }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            h1 { font-size: 1.8rem; }
+            .btn { font-size: 1.3rem; padding: 18px 8px; }
+            .home-float-btn { top: 15px; right: 15px; padding: 10px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="cyber-canvas"></canvas>
+    <div class="ambient-glow"></div>
+
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" class="horn-btn">🚨 صفارة</button>
+
+    <a href="index.html" class="home-float-btn">
+        <span>🏠</span> الرئيسية
+    </a>
+
+    <div class="header-title">
+        <h1><span>🎭</span> شخصيات كتابية وتقليد - تنور وتعلّم</h1>
+    </div>
+
+    <!-- شبكة الـ 20 كارت -->
+    <div class="grid" id="grid"></div>
+
+    <!-- زر تصفير الزيارات -->
+    <div class="reset-grid-wrapper">
+        <button class="reset-btn" onclick="resetVisitedCards()">تصفير حالة الكروت الزرقاء/الخضراء 🔄</button>
+    </div>
+
+    <!-- نافذة عرض التحدي -->
+    <div id="player-area">
+        <div id="mode-indicator" class="mode-badge"></div>
+        <div id="challenge-display"></div>
+        
+        <div class="hint-box">
+            <span>🎬</span>
+            <div><strong>موقف للتمثيل/التقليد:</strong> <span id="hint-text"></span></div>
+        </div>
+
+        <div class="lesson-box">
+            <span>💡</span>
+            <div><strong>عبرة وتنويرة:</strong> <span id="lesson-text"></span></div>
+        </div>
+
+        <div class="timer-box" id="timer">30</div>
+        <button class="action-btn" id="start-timer-btn" onclick="startTimer()">ابدأ الوقت ⏱️</button>
+        <br>
+        <button class="action-btn back-btn" onclick="goBackToGrid()">العودة للقائمة 🔙</button>
+    </div>
+
+<script>
+    // --- محرك الخلفية التفاعلية الفائق (Quantum-Blue Nebula) ---
+    const canvas = document.getElementById('cyber-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    let mouse = { x: -1000, y: -1000, active: false };
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+    });
+    window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+    class Particle {
+        constructor() { this.reset(); }
+        reset() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.z = Math.random() * 2 + 0.5;
+            this.vx = (Math.random() - 0.5) * 0.7 * this.z;
+            this.vy = (Math.random() - 0.5) * 0.7 * this.z;
+            this.size = Math.random() * 2.2 * this.z;
+            this.alpha = Math.random() * 0.6 + 0.2;
+            this.color = Math.random() > 0.4 ? '#60a5fa' : '#3b82f6';
+            this.angle = Math.random() * Math.PI * 2;
+        }
+        update() {
+            this.angle += 0.02;
+            this.x += this.vx + Math.cos(this.angle) * 0.2;
+            this.y += this.vy + Math.sin(this.angle) * 0.2;
+
+            if (mouse.active) {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 150) {
+                    let force = (150 - dist) / 150;
+                    this.x -= (dx / dist) * force * 3;
+                    this.y -= (dy / dist) * force * 3;
+                }
+            }
+            if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.reset();
+        }
+        draw() {
+            ctx.save();
+            ctx.globalAlpha = this.alpha * (0.6 + 0.4 * Math.sin(this.angle));
+            ctx.fillStyle = this.color;
+            ctx.shadowColor = this.color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    for (let i = 0; i < 85; i++) particles.push(new Particle());
+
+    function animateCanvas() {
+        ctx.fillStyle = 'rgba(3, 7, 18, 0.3)';
+        ctx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+            particles[i].update();
+            particles[i].draw();
+            for (let j = i + 1; j < particles.length; j++) {
+                let dx = particles[i].x - particles[j].x;
+                let dy = particles[i].y - particles[j].y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 110) {
+                    ctx.save();
+                    ctx.globalAlpha = (1 - dist / 110) * 0.22;
+                    ctx.strokeStyle = '#3b82f6';
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+        requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    function attachTiltEffect(el) {
+        el.addEventListener('mousemove', (e) => {
+            const rect = el.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width/2;
+            const y = e.clientY - rect.top - rect.height/2;
+            el.style.transform = `translateY(-8px) scale(1.06) rotateX(${-y*0.18}deg) rotateY(${x*0.18}deg) translateZ(15px)`;
+        });
+        el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+    }
+
+    // --- البيانات والمنطق ---
+    const challenges = [
+        { type: "bible", title: "دانيال النبي", hint: "مثل شخصية تصلي بثبات وعيون مرفوعة للسماء دون خوف من التهديدات.", lesson: "الإيمان والثقة الكاملة بالله تحمينا وسط أصعب الظروف والضيقات." },
+        { type: "imitate", title: "الأخ: هارون ايليا", hint: "قلد ابتسامته البشوشة وطريقته المرحة في الترحيب بالناس والخدمة بحب.", lesson: "الخدمة بروح المحبة والبشاشة تترك أثراً طيباً ومبهجاً في قلوب الكل." },
+        { type: "bible", title: "داود النبي", hint: "مثل شخصية ماسكة مقلاع بحماس أو تعزف على العود بفرح وتسبيح.", lesson: "القلب الممتلئ بحب الله والتسبيح ينتصر على أضخم الصعاب." },
+        { type: "imitate", title: "الأخ: مايكل مدحت", hint: "قلد وقفته الهادئة وتركيزه العميق وتفكيره الجاد والمنظم في الشغل أو الخدمة.", lesson: "التركيز والاجتهاد والهدوء مفتاح النجاح والتميز في كل خطوة." },
+        { type: "bible", title: "موسى النبي", hint: "مثل شخصية ماسكة عصا وترفعها بثقة لشقق المياه أو الوقوف أمام فرعون.", lesson: "بالقوة الإلهية والطاعة تتفتح أمامنا أوسع الطرق المغلقة." },
+        { type: "imitate", title: "الأخت: سلفيا بولس", hint: "قلد طريقتها الحكيمة والمنظمة في إعطاء نصيحة هادئة وتشجيع لمن حولها.", lesson: "الحكمة والكلمة الطيبة تصنعان فارقاً كبيراً في تشجيع وتوجيه الآخرين." },
+        { type: "bible", title: "يونان النبي", hint: "مثل شخصية نايمة بتكاسل ثم تستيقظ مفزوعة وتجري خائفة من الحوت.", lesson: "الهروب من مسؤوليتك ودورك في الحياة ليس حلاً سليمًا." },
+        { type: "imitate", title: "الأخ: مهاب ميشيل", hint: "قلد نشاطه العالي، حماسه وحركته السريعة في بث الحيوية والطاقة بالمجموعة.", lesson: "الحماس وروح المبادرة الحية تبث طاقة إيجابية عظيمة في أي مكان." },
+        { type: "bible", title: "سليمان الحكيم", hint: "مثل شخصية ملك جالس على عرش وبكل هدوء يصدر حكماً حكيماً وعادلاً.", lesson: "طلب الحكمة والتمييز الهادئ يحل أعقد المشاكل بصواب." },
+        { type: "bible", title: "بطرس الرسول", hint: "مثل شخصية خايفة وهي بتغرق في الماء ثم تمد إيدها لتطلب النجدة.", lesson: "اجعل عينك ثابتة على الهدف الصحيح ولا تدع أمواج الخوف تغرقك." },
+        { type: "bible", title: "إيليا النبي", hint: "مثل شخصية ترفع يديها للسماء بطلب النار وتصلي بحرارة شديدة.", lesson: "الصلاة الحارة والثقة في استجابة الله تصنع المعجزات وتغير الواقع." },
+        { type: "bible", title: "إستر الملكة", hint: "مثل شخصية تتقدم بشجاعة وثبات وهي لابسة تاج ملكي وتطلب طلب للملك.", lesson: "الشجاعة في الوقت المناسب قد تنقذ حياة ومستقبل مجتمع بأكمله." },
+        { type: "bible", title: "نوح البار", hint: "مثل شخصية تبني سفينة بخشبة ومطرقة وتدعو الآخرين لدخولها.", lesson: "الصبر والعمل بأمر الله وسط التحديات يخلصك ويخلص بيتك." },
+        { type: "bible", title: "يوسف الصديق", hint: "مثل شخصية تفسر حلم لفرعون بوقفة وقار وأمانة واضحة.", lesson: "الأمانة والنزاهة والاعتماد على الله ترفع الإنسان في كل زمان ومكان." },
+        { type: "bible", title: "زكا العشار", hint: "مثل شخصية قصيرة تقف على أطراف أصابعها وتتسلق شجرة لترى شخصاً مهمًا.", lesson: "الرغبة الصادقة في رؤية الحق تغير حياة الإنسان بالكامل وتصلح أخطاءه." },
+        { type: "bible", title: "بولس الرسول", hint: "مثل شخصية تكتب رسائل بتركيز شديد أو تسبح الله في سجن مظلم وقيد.", lesson: "التسبيح والخدمة بإخلاص لا تعوقها القيود ولا أصعب الظروف." },
+        { type: "bible", title: "إبراهيم أبو الآباء", hint: "مثل شخصية تنظر للسماء وتعد النجوم المضيئة الموعود بها بإيمان.", lesson: "الإيمان بوعود الله حتى وإن كانت غير مرئية يفتح أبواب المستقبل." },
+        { type: "bible", title: "صموئيل النبي", hint: "مثل طفل صغير مستلقٍ في الهيكل ويرفع يده ويقول: 'تكلم يارب فإن عبدك سامع'.", lesson: "الاستعداد الداخلي لسماع صوت الله يوجه خطواتك في مسارها الصحيح." },
+        { type: "bible", title: "المرأة السامريّة", hint: "مثل شخصية تحمل جرة ماء عند البئر وتندهش من كلام غريب ومميز.", lesson: "لقاء حقيقي واحد يغير نظرتك لكل حياتك ويجعلك تشارك النور مع غيرك." },
+        { type: "bible", title: "نوح / شعوب الخلاص", hint: "مثل شخصية ترفع علم الفرح والانتصار بعد انتهاء التجربة بسلام.", lesson: "نهاية كل تجربة مع الله تكون دائماً فرح وسلام حقيقي." }
+    ];
+
+    let countdown;
+    const grid = document.getElementById('grid');
+
+    function populateGrid() {
+        grid.innerHTML = '';
+        challenges.forEach((item, i) => {
+            let btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.id = `card-${i}`;
+            btn.innerHTML = `<span>${i + 1}</span>`;
+            attachTiltEffect(btn);
+            
+            if (localStorage.getItem('ultra_blue_visited_' + i) === 'yes') {
+                btn.classList.add('visited');
+            }
+
+            btn.onclick = () => {
+                btn.classList.add('visited');
+                localStorage.setItem('ultra_blue_visited_' + i, 'yes');
+                
+                document.getElementById('grid').style.display = 'none';
+                document.querySelector('.reset-grid-wrapper').style.display = 'none';
+                document.getElementById('player-area').style.display = 'block';
+                
+                const modeIndicator = document.getElementById('mode-indicator');
+                if (challenges[i].type === "imitate") {
+                    modeIndicator.className = "mode-badge imitation";
+                    modeIndicator.innerText = "🎭 لعبة تقليد الشخصيات العامة";
+                } else {
+                    modeIndicator.className = "mode-badge";
+                    modeIndicator.innerText = "📖 شخصية كتابية (بدون كلام)";
+                }
+
+                document.getElementById('challenge-display').innerText = challenges[i].title;
+                document.getElementById('hint-text').innerText = challenges[i].hint;
+                document.getElementById('lesson-text').innerText = challenges[i].lesson;
+                document.getElementById('timer').innerText = "30";
+                document.getElementById('timer').classList.remove('timer-red');
+                document.getElementById('start-timer-btn').style.display = 'inline-block';
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    window.onload = populateGrid;
+
+    function goBackToGrid() {
+        clearInterval(countdown);
+        document.getElementById('player-area').style.display = 'none';
+        document.getElementById('grid').style.display = 'grid';
+        document.querySelector('.reset-grid-wrapper').style.display = 'block';
+    }
+
+    function startTimer() {
+        document.getElementById('start-timer-btn').style.display = 'none';
+        let timeLeft = 30;
+        const timerEl = document.getElementById('timer');
+        timerEl.innerText = timeLeft;
+        timerEl.classList.remove('timer-red');
+        
+        clearInterval(countdown);
+        countdown = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = timeLeft;
+            if (timeLeft === 5) timerEl.classList.add('timer-red');
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerEl.innerText = "انتهى الوقت! ⏰";
+            }
+        }, 1000);
+    }
+
+    function resetVisitedCards() {
+        if (confirm("هل تريد تصفير حالة الكروت؟")) {
+            for (let i = 0; i < challenges.length; i++) {
+                localStorage.removeItem('ultra_blue_visited_' + i);
+            }
+            populateGrid();
+        }
+    }
+</script>
+</body>
+</html>

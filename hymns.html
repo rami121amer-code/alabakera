@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الترانيم - الإصدار الأسطوري</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --blue-soft: #3b82f6;
+            --cyan-glow: #06b6d4;
+            --purple-glow: #a855f7;
+            --text-light: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Canvas Background / Cyberic Aurora & Floating Notes Engine */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Mouse Spotlight Effect */
+        .mouse-glow {
+            position: fixed;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(6, 182, 212, 0.08) 50%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        /* زر صفارة الطوارئ */
+        .whistle-btn {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .whistle-btn:hover {
+            transform: scale(1.1) rotate(-3deg);
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.9);
+        }
+
+        /* زر العودة للصفحة الرئيسية */
+        .home-float-btn {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            color: #38bdf8;
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .home-float-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: #ffffff;
+            border-color: #38bdf8;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.6);
+        }
+
+        .header-title {
+            z-index: 2;
+            margin-bottom: 35px;
+            text-align: center;
+            animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #60a5fa, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 3rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+        }
+
+        .music-pulse-icon {
+            display: inline-block;
+            animation: pulseIcon 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.25) rotate(15deg); }
+        }
+
+        /* شبكة الكروت الزجاجية الخارقة */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+            max-width: 900px;
+            width: 100%;
+            margin: auto;
+            z-index: 2;
+        }
+
+        .btn {
+            position: relative;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(59, 130, 246, 0.35);
+            color: #f8fafc;
+            padding: 35px 15px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 2rem;
+            font-weight: 900;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: 0.6s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn .card-music-bg {
+            position: absolute;
+            font-size: 4rem;
+            bottom: -15px;
+            left: -10px;
+            opacity: 0.08;
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.4), rgba(6, 182, 212, 0.3));
+            border-color: #38bdf8;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+            color: #38bdf8;
+        }
+
+        .btn:hover .card-music-bg {
+            opacity: 0.3;
+            transform: scale(1.35) rotate(15deg) translateY(-8px);
+            color: #38bdf8;
+        }
+
+        .btn:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* مشغل الصوت الزجاجي الفاخر */
+        #player-area {
+            display: none;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 45px 35px;
+            border-radius: 32px;
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(59, 130, 246, 0.25);
+            z-index: 10;
+            animation: areaAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        @keyframes areaAppear {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        #player-area h2 {
+            color: #38bdf8;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        audio {
+            width: 100%;
+            margin: 20px 0 25px 0;
+            height: 54px;
+            border-radius: 30px;
+            outline: none;
+            filter: invert(90%) hue-rotate(180deg);
+        }
+
+        #name-display {
+            display: none;
+            color: #f8fafc;
+            background: rgba(30, 41, 59, 0.8);
+            font-size: 1.9rem;
+            font-weight: 900;
+            margin: 20px 0;
+            padding: 24px;
+            border: 2.5px dashed #38bdf8;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.2);
+            animation: fadeInName 0.4s ease;
+        }
+
+        @keyframes fadeInName {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .action-btn {
+            padding: 16px 38px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            border: 1.5px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin: 10px 6px;
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.8);
+        }
+
+        .action-btn.back-btn {
+            background: rgba(51, 65, 85, 0.6);
+            color: #cbd5e1;
+            border-color: rgba(255,255,255,0.15);
+            box-shadow: none;
+        }
+
+        .action-btn.back-btn:hover {
+            background: rgba(71, 85, 105, 0.8);
+            color: #fff;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 650px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+            h1 { font-size: 2.2rem; }
+            .btn { font-size: 1.6rem; padding: 25px 10px; }
+            .home-float-btn { top: 15px; right: 15px; padding: 10px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Canvas for Interactive Cyber-Nebula & Floating Music Notes -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="mouse-glow" id="mouseGlow"></div>
+
+    <button class="whistle-btn" onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()">
+        🚨 صفارة
+    </button>
+
+    <a href="../index.html" class="home-float-btn">
+        <span>🏠</span> الرئيسية
+    </a>
+
+    <div class="header-title">
+        <h1><span class="music-pulse-icon">🎶</span> تحدي الترانيم</h1>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div id="player-area">
+        <h2>🎵 استمع وخمن اسم الترنيمة</h2>
+        <audio id="audio" controls></audio>
+        <div id="name-display"></div>
+        <button class="action-btn" id="show-btn" onclick="document.getElementById('name-display').style.display='block'; this.style.display='none';">إظهار الاسم ✅</button>
+        <br>
+        <button class="action-btn back-btn" onclick="location.reload()">العودة للقائمة 🔙</button>
+    </div>
+
+<script>
+    // Interactive Mouse Glow Follower
+    const mouseGlow = document.getElementById('mouseGlow');
+    window.addEventListener('mousemove', (e) => {
+        mouseGlow.style.left = e.clientX + 'px';
+        mouseGlow.style.top = e.clientY + 'px';
+    });
+
+    // 3D Cyberic/Nebula & Floating Musical Notes Engine
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [], notes = [];
+    const noteChars = ['🎵', '🎶', '🎼', '🎹', '🎧', '✨'];
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.7;
+            this.vy = (Math.random() - 0.5) * 0.7;
+            this.size = Math.random() * 2 + 1;
+            this.alpha = Math.random() * 0.5 + 0.2;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(56, 189, 248, ${this.alpha})`;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#06b6d4';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    class FloatingNote {
+        constructor() {
+            this.reset(true);
+        }
+        reset(randomY = false) {
+            this.x = Math.random() * width;
+            this.y = randomY ? Math.random() * height : height + 50;
+            this.char = noteChars[Math.floor(Math.random() * noteChars.length)];
+            this.size = Math.random() * 22 + 16;
+            this.speedY = Math.random() * 1.2 + 0.5;
+            this.speedX = (Math.random() - 0.5) * 0.8;
+            this.angle = Math.random() * Math.PI * 2;
+            this.spin = (Math.random() - 0.5) * 0.02;
+            this.alpha = Math.random() * 0.25 + 0.1;
+        }
+        update() {
+            this.y -= this.speedY;
+            this.x += Math.sin(this.angle) * 0.5 + this.speedX;
+            this.angle += this.spin;
+            if (this.y < -50) this.reset();
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.font = `${this.size}px sans-serif`;
+            ctx.fillStyle = `rgba(56, 189, 248, ${this.alpha})`;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#3b82f6';
+            ctx.fillText(this.char, -this.size / 2, this.size / 2);
+            ctx.restore();
+        }
+    }
+
+    for (let i = 0; i < 50; i++) particles.push(new Particle());
+    for (let i = 0; i < 15; i++) notes.push(new FloatingNote());
+
+    let time = 0;
+    function animateBackground() {
+        ctx.fillStyle = 'rgba(3, 7, 18, 0.3)';
+        ctx.fillRect(0, 0, width, height);
+        time += 0.01;
+
+        // Draw glowing dynamic cyber waves
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.strokeStyle = i === 0 ? 'rgba(59, 130, 246, 0.18)' : i === 1 ? 'rgba(6, 182, 212, 0.14)' : 'rgba(168, 85, 247, 0.12)';
+            ctx.lineWidth = 2.5;
+            for (let x = 0; x < width; x += 40) {
+                let y = height * 0.5 + Math.sin(x * 0.0025 + time + i * 2) * 110 + Math.cos(x * 0.0045 - time) * 55;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // Update & Connect Particles
+        particles.forEach((p, idx) => {
+            p.update();
+            p.draw();
+            for (let j = idx + 1; j < particles.length; j++) {
+                let dx = particles[j].x - p.x;
+                let dy = particles[j].y - p.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${0.18 * (1 - dist / 120)})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        });
+
+        // Update & Draw Floating Musical Notes
+        notes.forEach(note => {
+            note.update();
+            note.draw();
+        });
+
+        requestAnimationFrame(animateBackground);
+    }
+    animateBackground();
+
+    // Hymns Data & Grid Generation
+    const hymns = [
+        "ترنيمة أنا أنا", "ترنيمة أنا يمكن أكون صغير", "ترنيمة أنا عندي جناح", "ترنيمة حتة حاجة",
+        "ترنيمة خلي بالك", "ترنيمة دقي دقي", "ترنيمة ربي أنا عايز", "ترنيمة ربي يسوع",
+        "ترنيمة شعلانة", "ترنيمة طول ما أنا", "ترنيمة أرنم", "ترنيمة فكر يلا معا",
+        "ترنيمة فيه واحد", "ترنيمة لأنك أنت", "ترنيمة مين ساكن", "ترنيمة يا عصفور"
+    ];
+
+    const grid = document.getElementById('grid');
+    for (let i = 0; i < 16; i++) {
+        let btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.style.animation = `fadeInUp 0.5s ease-out ${i * 0.03}s backwards`;
+        btn.innerHTML = `
+            <span>${i + 1}</span>
+            <span class="card-music-bg">🎵</span>
+        `;
+        btn.onclick = () => {
+            document.getElementById('grid').style.display = 'none';
+            document.getElementById('player-area').style.display = 'block';
+            document.getElementById('audio').src = 'music/' + (i + 1) + '.mp3';
+            document.getElementById('name-display').innerText = hymns[i];
+            document.getElementById('name-display').style.display = 'none';
+            document.getElementById('show-btn').style.display = 'inline-block';
+            document.getElementById('audio').play();
+        };
+        grid.appendChild(btn);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>رحلة إبراهيم | تحدي فتح القفل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #07111e;        /* أزرق داكن جداً خلفية رئيسية */
+            --panel-color: #0d1b2a;     /* لون اللوحات والكروت */
+            --border-sky: #00d2ff;      /* سماوي ساطع للإطار */
+            --sky-accent: #38bdf8;      /* سماوي هادئ */
+            --text-light: #e0f2fe;      /* نص فاتح ساطع */
+            --correct-clr: #10b981;     /* أخضر للإجابة الصحيحة */
+            --wrong-clr: #f43f5e;       /* أحمر للإجابة الخطأ */
+            --font-main: 'Cairo', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* خلفية أيموجي الأقفال المتحركة */
+        .locks-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+            opacity: 0.08;
+        }
+        .floating-lock {
+            position: absolute;
+            font-size: 3rem;
+            animation: floatLock 15s linear infinite;
+        }
+        @keyframes floatLock {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        /* الشخصية الإرشادية من الأعلى */
+        .guide-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 2px solid var(--border-sky);
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+            max-width: 700px;
+            width: 100%;
+            animation: slideDown 0.6s ease;
+        }
+        .guide-avatar { font-size: 2.5rem; }
+        .guide-speech {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--border-sky);
+            text-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+            border-bottom: 2px solid var(--border-sky);
+            padding-bottom: 10px;
+            width: 90%;
+            max-width: 900px;
+        }
+
+        /* شبكة المراحل الـ 20 */
+        #stages-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 10px;
+        }
+
+        .stage-btn {
+            background: var(--panel-color);
+            border: 2px solid var(--border-sky);
+            color: var(--text-light);
+            padding: 20px 10px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .stage-btn:hover {
+            background: var(--border-sky);
+            color: var(--bg-color);
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px var(--border-sky);
+        }
+
+        .stage-btn.completed {
+            background: #032f46;
+            border-color: #0284c7;
+            color: #38bdf8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .stage-btn.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 1rem;
+            color: var(--correct-clr);
+        }
+
+        /* منطقة اللعب والأسئلة */
+        #play-area {
+            display: none;
+            width: 95%;
+            max-width: 1000px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .stage-game-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        /* لوحة القفل الجانبية */
+        .lock-sidebar {
+            background: var(--panel-color);
+            border: 2px solid var(--border-sky);
+            padding: 25px 15px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 200px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            position: sticky;
+            top: 20px;
+        }
+
+        .lock-icon-large {
+            font-size: 4.5rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 50%;
+        }
+        .lock-icon-large.unlocked {
+            transform: scale(1.1) rotate(-10deg);
+            filter: drop-shadow(0 0 20px var(--correct-clr));
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid var(--correct-clr);
+        }
+        .lock-icon-large.shake {
+            animation: shakeLock 0.4s ease;
+            filter: drop-shadow(0 0 15px var(--wrong-clr));
+        }
+
+        @keyframes shakeLock {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* حاوية الـ 3 أسئلة تحت بعض */
+        .questions-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .question-card {
+            background: var(--panel-color);
+            border: 1px solid var(--border-sky);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .q-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opt-btn {
+            background: rgba(0, 210, 255, 0.05);
+            border: 2px solid rgba(0, 210, 255, 0.3);
+            color: var(--text-light);
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .opt-btn:hover {
+            background: var(--border-sky);
+            color: var(--bg-color);
+            border-color: var(--border-sky);
+        }
+
+        .opt-btn.selected {
+            background: var(--border-sky);
+            color: var(--bg-color);
+            border-color: var(--border-sky);
+            box-shadow: 0 0 10px var(--border-sky);
+        }
+
+        .opt-btn.correct {
+            background: var(--correct-clr) !important;
+            border-color: var(--correct-clr) !important;
+            color: #fff !important;
+            box-shadow: 0 0 10px var(--correct-clr);
+        }
+
+        .opt-btn.wrong {
+            background: var(--wrong-clr) !important;
+            border-color: var(--wrong-clr) !important;
+            color: #fff !important;
+            box-shadow: 0 0 10px var(--wrong-clr);
+        }
+
+        /* منطقة التحكم السفلية داخل العرض */
+        .footer-controls {
+            margin-top: 20px;
+            background: var(--panel-color);
+            border: 2px solid var(--border-sky);
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .points-display {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--border-sky);
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 2px solid var(--border-sky);
+            color: var(--text-light);
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover {
+            background: var(--border-sky);
+            color: var(--bg-color);
+        }
+
+        /* شاشة النهاية */
+        #final-screen {
+            display: none;
+            text-align: center;
+            background: var(--panel-color);
+            border: 2px solid var(--border-sky);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            animation: scaleUp 0.5s ease;
+        }
+        #final-screen h2 { color: var(--correct-clr); font-size: 3rem; margin-bottom: 15px; }
+        .total-score { font-size: 5rem; font-weight: 900; color: var(--border-sky); margin: 20px 0; }
+
+        .back-main-btn {
+            margin-top: 30px;
+            background: transparent;
+            border: 2px solid var(--border-sky);
+            color: var(--text-light);
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .back-main-btn:hover { background: var(--border-sky); color: var(--bg-color); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes scaleUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" style="position:fixed; top:15px; left:15px; z-index:9999; background:#ef4444; color:#fff; border:none; padding:10px 18px; border-radius:50px; font-weight:bold; font-size:16px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🚨 صفارة</button>
+
+    <div class="locks-bg" id="locks-bg"></div>
+
+    <div class="guide-container">
+        <div class="guide-avatar">🧭</div>
+        <div class="guide-speech" id="guide-text">أهلاً بك يا بطل! أجب عن الأسئلة الثلاثة أولاً، ثم اضغط على القفل الجانبي لفحص الإجابات وفتحه!</div>
+    </div>
+
+    <h1>🔐 رحلة إبراهيم | افتح القفل</h1>
+
+    <div id="stages-grid"></div>
+
+    <div id="play-area">
+        <div class="stage-game-layout">
+            
+            <div class="lock-sidebar">
+                <div style="font-size: 1rem; font-weight: bold; color: var(--border-sky); margin-bottom: 10px;" id="stage-title-indicator">المرحلة الأولى</div>
+                <div class="lock-icon-large" id="lock-icon" onclick="tryOpenLock()" title="اضغط لفتح القفل بعد الانتهاء">🔒</div>
+                <div style="font-size: 0.85rem; color: #94a3b8; text-align: center; line-height: 1.4;">أجب عن الأسئلة كلها ثم اضغط على القفل للتصحيح!</div>
+            </div>
+
+            <div class="questions-wrapper" id="questions-box"></div>
+
+        </div>
+
+        <div class="footer-controls">
+            <div class="points-display">مجموع النقاط: <span id="total-points">0</span> / 1000</div>
+            <button class="action-btn" onclick="backToStagesMenu()">العودة للمراحل ↩</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h2>🎉 مبروك يا بطل! 🎉</h2>
+        <p>لقد أنهيت جميع مراحل رحلة إبراهيم بنجاح وفتحت كل الأقفال!</p>
+        <div class="total-score" id="final-score-val">1000</div>
+        <p>نقطة إجمالية</p>
+        <button class="back-main-btn" onclick="resetAllGame()">العب مرة أخرى 🔄</button>
+    </div>
+
+    <button class="back-main-btn" onclick="window.location.href='index.html'" style="margin-top: 20px;">العودة للقائمة الرئيسية 🏠</button>
+
+<script>
+    // توليد أيموجي الأقفال في الخلفية عشوائياً
+    const bgContainer = document.getElementById('locks-bg');
+    for (let i = 0; i < 20; i++) {
+        const lock = document.createElement('div');
+        lock.className = 'floating-lock';
+        lock.innerText = '🔐';
+        lock.style.left = Math.random() * 100 + 'vw';
+        lock.style.animationDuration = (10 + Math.random() * 15) + 's';
+        lock.style.animationDelay = (Math.random() * 5) + 's';
+        bgContainer.appendChild(lock);
+    }
+
+    // الـ 60 سؤالاً مقسمة على 20 مرحلة (الـ 10 الأولى كما هي + 10 مراحل جديدة بنصف صح وغلط ونصف اختياري)
+    const stagesData = [
+        {
+            title: "المرحلة الأولى: الانطلاق من أور وحاران",
+            questions: [
+                { q: "أين ولد ونشأ إبراهيم في بداية حياته حسب الترتيب الزمني؟", opts: ["حاران", "أور الكلدانيين", "شكيم"], ans: 1 },
+                { q: "كم استغرقت مدة الإقامة في المحطة الأولى (أور الكلدانيين) تقريباً؟", opts: ["حوالي شهرين", "حوالي شهر ونصف", "أسبوعين"], ans: 0 },
+                { q: "ماذا حدث في محطة «حاران» (المحطة الثانية)؟", opts: ["دفن سارة", "مات تارح هناك وبدأ الله دعوة إبراهيم", "حارب لإنقاذ لوط"], ans: 1 }
+            ]
+        },
+        {
+            title: "المرحلة الثانية: الدخول لأرض كنعان ومذبح شكيم",
+            questions: [
+                { q: "ما هي أول محطة دخلها إبراهيم في أرض كنعان وبنى فيها مذبحاً؟", opts: ["مصر", "شكيم (نابلس)", "حبرون"], ans: 1 },
+                { q: "كم كانت مدة الإقامة في محطة «شكيم»؟", opts: ["يومان", "3 أسابيع", "5 أيام"], ans: 0 },
+                { q: "ماذا يشير مذبح «شكيم» (المذبح الأول) الذي بناه إبراهيم؟", opts: ["الرجوع إلى الله بعد سقوط", "بداية علاقة إبراهيم مع الله في أرض الموعد", "الطاعة الكاملة والبديل"], ans: 1 }
+            ]
+        },
+        {
+            title: "المرحلة الثالثة: بيت إيل ومذبحها الأول",
+            questions: [
+                { q: "أين بنى إبراهيم المذبح الثاني (مذبح بيت إيل)؟", opts: ["بين بيت إيل وعاني", "في جبل المريا", "في بلوطات ممرا"], ans: 0 },
+                { q: "لماذا بنى إبراهيم مذبح بيت إيل الثاني؟", opts: ["لأجل امتثال أمر الله", "لأنه نصب خيمته هناك ودعا باسم الرب", "بعد انفصاله عن لوط"], ans: 1 },
+                { q: "إلى ماذا يشير مذبح بيت إيل الثاني؟", opts: ["العبادة العانية والاستقرار المؤقت في الطريق", "الثقة في وعد الله", "طاعة الإيمان"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة الرابعة: النزول إلى مصر والرجوع",
+            questions: [
+                { q: "لماذا نزل إبراهيم إلى مصر في المحطة الخامسة؟", opts: ["بسبب التجارة", "بسبب المجاعة وحدوث موقف سارة", "لإنقاذ لوط"], ans: 1 },
+                { q: "كم استغرقت مدة البقاء في مصر (المحطة الخامسة) تقريباً؟", opts: ["حوالي 3 أسابيع", "يومان", "حوالي شهرين"], ans: 0 },
+                { q: "ماذا يمثل «مذبح بيت إيل عند الرجوع» (المذبح الثالث)؟", opts: ["بداية العلاقة مع الله", "الرجوع إلى الله بعد تجربة الخوف والسقوط", "العبادة المؤقتة"], ans: 1 }
+            ]
+        },
+        {
+            title: "المرحلة الخامسة: بلوطات ممرا وخلافة لوط",
+            questions: [
+                { q: "أين سكن إبراهيم في المحطة السابعة في أرض كنعان؟", opts: ["في جراير", "عند بلوطات ممرا", "في دان"], ans: 1 },
+                { q: "ماذا يمثل مذبح حبرون أو بلوطات ممرا (المذبح الرابع)؟", opts: ["بعد انفصاله عن لوط وتجديد الله وعده له بالنسل والأرض", "العبادة العانية المؤقتة", "طاعة الإيمان المطلقة"], ans: 0 },
+                { q: "من الذي حاربه إبراهيم لإنقاذه عندما وصل إلى محطة «دان» (الشمال)؟", opts: ["أبيمالك", "لوط من الملوك", "ملوك المديانيين"], ans: 1 }
+            ]
+        },
+        {
+            title: "المرحلة السادسة: جراير وبئر سبع",
+            questions: [
+                { q: "إلى أين انتقل إبراهيم بعد حبرون حيث حدثت قصة أبيمالك؟", opts: ["إلى جراير (جنوب كنعان)", "إلى أور الكلدانيين", "إلى جبل المريا"], ans: 0 },
+                { q: "ماذا فعل إبراهيم في «بئر سبع» في المحطة الحادية عشرة؟", opts: ["حارب الملوك", "عقد عهد سلام مع أبيمالك وغرس شجرة هناك", "دفن سارة"], ans: 1 },
+                { q: "كم كانت مدة الإقامة في بئر سبع (المحطة 11)؟", opts: ["حوالي 3 أيام", "أسبوعان", "شهر ونصف"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة السابعة: جبل المريا والاختبار الأعظم",
+            questions: [
+                { q: "ماذا يمثل مذبح «جبل المريا» (المذبح الخامس والأخير)؟", opts: ["مذبح شكيم الأول", "مذبح لتقديم إسحاق في أعظم اختبار للإيمان", "مذبح الاستقرار المؤقت"], ans: 1 },
+                { q: "لماذا بناه إبراهيم في جبل المريا؟", opts: ["لأجل امتثال أمر الله ووضع إسحاق على المذبح، ودبر الله الكبش بدلاً عنه", "بعد انفصاله عن لوط", "لأنه عاد من مصر"], ans: 0 },
+                { q: "إلى ماذا يشير مذبح جبل المريا؟", opts: ["الطاعة الكاملة والإيمان وتدبير الله البديل", "العبادة العانية المؤقتة", "الرجوع بعد السقوط"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة الثامنة: أسماء إبراهيم وتغيير اسمه",
+            questions: [
+                { q: "ما هو اسم إبراهيم في بداية قصته (في المحطة الأولى)؟", opts: ["إبراهيم", "أبرام", "خليل الله"], ans: 1 },
+                { q: "ما معنى اسم «أبرام»؟", opts: ["أب لجمهور من الأمم", "الأب الرفيع أو الأب المكرم", "عبد الله"], ans: 1 },
+                { q: "لماذا تغير اسمه إلى «إبراهيم»؟", opts: ["ليرتبط بوعد الله له بأنه سيجعله أباً لشعوب كثيرة (أب لجمهور من الأمم)", "لأنه هاجر إلى مصر", "لأنه بنى مذبح شكيم"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة التاسعة: ألقاب إبراهيم العظيمة",
+            questions: [
+                { q: "ماذا تعني كلمة «عبد الله» كأحد ألقاب إبراهيم؟", opts: ["إنسان خاضع لله وطائع لسير خلف كلامه", "صديق الله القريب منه", "أبو كل الذين يؤمنون"], ans: 0 },
+                { q: "ماذا يعني لقب «خليل الله» لإبراهيم؟", opts: ["كان يصلي من أجل الناس", "صديق الله القريب منه الذي يسير في شركة معه", "أب لجمهور من الأمم"], ans: 1 },
+                { q: "ماذا يعني لقب «أبو مؤمنين»؟", opts: ["أصبح أباً لكل الذين يؤمنون الإيمان وليس النسل الجسدي", "إنسان خاضع لله", "نبي يشفع لهم أمام الله"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة العاشرة: الختام في مغارة المكفيلة",
+            questions: [
+                { q: "أين دفن إبراهيم زوجته سارة في المحطة الأخيرة (المحطة 13)؟", opts: ["في بئر سبع", "في مغارة المكفيلة", "في حاران"], ans: 1 },
+                { q: "ماذا حدث بعد دفن سارة في المحطة 13؟", opts: ["مات إبراهيم ودفن هناك", "سافر إلى مصر مرة أخرى", "بنى مذبحاً جديداً في أور"], ans: 0 },
+                { q: "كم بلغت إجمالي مسافة رحلة إبراهيم تقريباً كما هو مدون في الخريطة؟", opts: ["أكثر من 3000 كم تقريباً", "1000 كم", "500 كم"], ans: 0 }
+            ]
+        },
+        // --- الـ 10 مراحل الجديدة (30 سؤالاً جديداً مقسمة صح وخطأ واختياري) ---
+        {
+            title: "المرحلة الحادية عشرة: ضيافة الملائكة",
+            questions: [
+                { q: "استقبل إبراهيم ثلاثة رجال (ملائكة) في بلوطات ممرا وقدم لهم العجل الرضيع.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "ماذا بشر الملائكة إبراهيم وسارة أثناء ضيافتهما لهم؟", opts: ["بولادة إسحاق", "بالمجاعة في الأرض", "بالسفر إلى مصر"], ans: 0 },
+                { q: "ضحكت سارة في سرها عندما سمعت بشارة إنجاب الولد لكبر سنها.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة الثانية عشرة: شفاعة إبراهيم في سدوم وعمورة",
+            questions: [
+                { q: "حاول إبراهيم الشفاعة لدى الله لإنقاذ مدينة سدوم إذا وجد فيها عشرة أبرار.", opts: ["صح", "خطأ"], ans: 1 }, // العدد كان 50 ثم تدرج إلى 10
+                { q: "من هو الفرد البار الذي أنقذه الله مع ابنتيه من سدوم قبل هلاكها؟", opts: ["لوط", "ناحور", "أبيمالك"], ans: 0 },
+                { q: "سقطت حجارة من النار والكبريت من السماء فأهلكت مدينتي سدوم وعمورة.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة الثالثة عشرة: قصة هاجر وإسماعيل في الصحراء",
+            questions: [
+                { q: "أنجبت هاجر المصرية لإبراهيم ابنه البكري واسمه إسماعيل.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "ما اسم البئر التي أنقذ الله بها هاجر وإسماعيل وهما في صحراء بئر سبع؟", opts: ["بئر زمزم (أو بئر الماء المعجزة في البرية)", "بئر لاجوي", "بئر سبع العتيقة"], ans: 0 },
+                { q: "طلب إبراهيم طرد هاجر وإسماعيل من البداية بناءً على رغبته الشخصية وحدها دون سبب إلهي.", opts: ["صح", "خطأ"], ans: 1 }
+            ]
+        },
+        {
+            title: "المرحلة الرابعة عشرة: ميثاق بئر سبع وشهادة أبيمالك",
+            questions: [
+                { q: "شهد أبيمالك وقائد جيشه فيخول أن الله مع إبراهيم في كل ما يصنع.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "ماذا فعل إبراهيم ليؤكد ملكيته للبئر التي تنازع عليها عبيد أبيمالك؟", opts: ["أعطاهم سبع نعاج كشهادة", "حاربهم بالسيف", "ترك الأرض ورحل فوراً"], ans: 0 },
+                { q: "عاش إبراهيم في أرض الفلسطينيين (جراير وبئر سبع) أياماً كثيرة كغريب.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة الخامسة عشرة: زواج إسحاق من رفقة",
+            questions: [
+                { q: "أرسل إبراهيم عبده الأمين إلى أرضه وعشيرته ليأخذ زوجة لابنه إسحاق.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "ما اسم العبد الذي أرسله إبراهيم لإحضار زوجة إسحاق؟", opts: ["ألعازر الدمشقي", "يشوع", "كاليب"], ans: 0 },
+                { q: "التقت رفقة بعبد إبراهيم عند بئر الماء وسقته هو وجِمَاله.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة السادسة عشرة: زوجة إبراهيم الثانية قطورة",
+            questions: [
+                { q: "بعد وفات سارة، عاد إبراهيم وتزوج امرأة أخرى اسمها قطورة وأنجب منها أبناءً آخرين.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "إلى أين وجه إبراهيم أبناء السراري والعطايا التي أعطاهم إياها قبل وفاته؟", opts: ["إلى أرض المشرق", "إلى مصر مباشرة", "إلى أور الكلدانيين"], ans: 0 },
+                { q: "لم يعط إبراهيم شيئاً من الميراث الحقيقي سوى لابنه إسحاق حسب الوعد.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة السابعة عشرة: إيمان إبراهيم بالقيامة والوعود",
+            questions: [
+                { q: "حسب العهد الجديد، كان إبراهيم منتظراً المدينة التي لها الأساسات التي صانعها وباريها الله.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "بماذا لقّب إبراهيم في الكتاب المقدس فيما يتعلق بصلاته وثقته؟", opts: ["أبو جميع المؤمنين", "أبو الأنبياء العظام", "الخاشع القانت"], ans: 0 },
+                { q: "شك إبراهيم في وعد الله له بالنسل حين بلغ من العمر مئة عام.", opts: ["صح", "خطأ"], ans: 1 }
+            ]
+        },
+        {
+            title: "المرحلة الثامنة عشرة: الشجرة المباركة وخيمة إبراهيم المفتوحة",
+            questions: [
+                { q: "كانت خيمة إبراهيم مفتوحة الأبواب من كل الجهات لاستقبال الضيوف والغرباء دائماً.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "ما هي الشجرة الشهيرة التي ارتبطت بإقامة إبراهيم لفترة طويلة؟", opts: ["بلوطات ممرا", "شجرة التين المقدسة", "شجرة الزيتون البرية"], ans: 0 },
+                { q: "كان إبراهيم غنياً جداً ومقتدراً في الماشية والفضة والذهب خلال رحلته.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة التاسعة عشرة: وصية إبراهيم لعائلته وإسحاق",
+            questions: [
+                { q: "أوصى إبراهيم أهل بيته ومن بعده أن يحفظوا طريق الرب ويعملوا بالعدل والحق.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "من قام بتهيئة ودفن جثمان إبراهيم في مغارة المكفيلة بجوار سارة؟", opts: ["ابناه إسحاق وإسماعيل", "عبيده وحدهم", "ملوك كنعان"], ans: 0 },
+                { q: "توفي إبراهيم عن عمر ناهز 175 سنة وشُبع أياماً.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        },
+        {
+            title: "المرحلة العشرون: ختام مسيرة أبي الأنبياء",
+            questions: [
+                { q: "تركت حياة إبراهيم وبناؤه للمذابح بصمة أبدية ونموذجاً فريداً لطاعة الإيمان.", opts: ["صح", "خطأ"], ans: 0 },
+                { q: "كم عدد المذابح الرئيسية الشهيرة التي بناها إبراهيم خلال محطات رحلته في كنعان والمريا؟", opts: ["خمسة مذابح رئيسية", "ثلاثة مذابح فقط", "عشرة مذابح"], ans: 0 },
+                { q: "انتهت رحلة إبراهيم الأرضية ليستقر في أورشليم السماوية حسب الوعد الإلهي الأبدي.", opts: ["صح", "خطأ"], ans: 0 }
+            ]
+        }
+    ];
+
+    let currentStageIndex = 0;
+    let completedStages = JSON.parse(localStorage.getItem('abraham_completed_20') || '[]');
+    let totalPoints = parseInt(localStorage.getItem('abraham_pts_20') || '0');
+    let selectedAnswers = [-1, -1, -1]; // لتخزين الإجابات المختارة للأسئلة الثلاثة
+
+    const stagesGrid = document.getElementById('stages-grid');
+    const playArea = document.getElementById('play-area');
+    const finalScreen = document.getElementById('final-screen');
+    const questionsBox = document.getElementById('questions-box');
+    const totalPointsEl = document.getElementById('total-points');
+    const lockIcon = document.getElementById('lock-icon');
+    const stageTitleIndicator = document.getElementById('stage-title-indicator');
+    const guideText = document.getElementById('guide-text');
+
+    totalPointsEl.innerText = totalPoints;
+
+    function renderStagesMenu() {
+        stagesGrid.innerHTML = '';
+        stagesData.forEach((st, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'stage-btn';
+            btn.innerText = (idx + 1);
+            if (completedStages.includes(idx)) {
+                btn.classList.add('completed');
+            }
+            btn.onclick = () => startStage(idx);
+            stagesGrid.appendChild(btn);
+        });
+    }
+
+    function startStage(index) {
+        if (completedStages.includes(index)) {
+            guideText.innerText = "لقد أكملت هذه المرحلة مسبقاً يا بطل! اختر مرحلة أخرى.";
+            return;
+        }
+        currentStageIndex = index;
+        selectedAnswers = [-1, -1, -1];
+        lockIcon.classList.remove('unlocked');
+        lockIcon.innerText = '🔒';
+
+        // إزالة زر الإعادة لو كان موجوداً
+        const oldRetry = document.getElementById('retry-btn');
+        if(oldRetry) oldRetry.closest('div').remove();
+
+        stagesGrid.style.display = 'none';
+        playArea.style.display = 'block';
+        stageTitleIndicator.innerText = stagesData[index].title;
+        guideText.innerText = "أجب عن الأسئلة الثلاثة، ثم اضغط على القفل الجانبي لفتح قفل المرحلة!";
+
+        renderQuestions();
+    }
+
+    function renderQuestions() {
+        const stage = stagesData[currentStageIndex];
+        questionsBox.innerHTML = '';
+
+        stage.questions.forEach((qObj, qIdx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            let html = `<div class="q-title">السؤال ${qIdx + 1}: ${qObj.q}</div><div class="options-list">`;
+            qObj.opts.forEach((optText, optIdx) => {
+                html += `<button class="opt-btn" onclick="selectOption(${qIdx}, ${optIdx}, this)">${optText}</button>`;
+            });
+            html += `</div>`;
+            card.innerHTML = html;
+            questionsBox.appendChild(card);
+        });
+    }
+
+    // دالة اختيار الإجابة بدون تصحيح فوري (تحديد الاختيار فقط)
+    function selectOption(qIdx, optIdx, btnElement) {
+        const card = btnElement.closest('.question-card');
+        const buttons = card.querySelectorAll('.opt-btn');
+
+        // إزالة التحديد عن باقي أزرار نفس السؤال
+        buttons.forEach(b => b.classList.remove('selected'));
+
+        // تحديد الزر الحالي
+        btnElement.classList.add('selected');
+        selectedAnswers[qIdx] = optIdx;
+    }
+
+    // دالة محاولة فتح القفل وتصحيح كل الأسئلة دفعة واحدة عند الضغط على القفل
+    function tryOpenLock() {
+        // التأكد من إجابة كل الأسئلة الثلاثة
+        if (selectedAnswers.includes(-1)) {
+            guideText.innerText = "⚠️ يرجى الإجابة عن جميع الأسئلة الثلاثة أولاً قبل الضغط على القفل!";
+            lockIcon.classList.add('shake');
+            setTimeout(() => lockIcon.classList.remove('shake'), 400);
+            return;
+        }
+
+        const stage = stagesData[currentStageIndex];
+        const cards = questionsBox.querySelectorAll('.question-card');
+        let allCorrect = true;
+
+        stage.questions.forEach((qObj, qIdx) => {
+            const card = cards[qIdx];
+            const buttons = card.querySelectorAll('.opt-btn');
+            const userChoice = selectedAnswers[qIdx];
+
+            // تعطيل الأزرار بعد الفحص
+            buttons.forEach(b => b.style.pointerEvents = 'none');
+
+            if (userChoice === qObj.ans) {
+                buttons[userChoice].classList.add('correct');
+            } else {
+                allCorrect = false;
+                buttons[userChoice].classList.add('wrong');
+                buttons[qObj.ans].classList.add('correct'); // إظهار الإجابة الصحيحة
+            }
+        });
+
+        if (allCorrect) {
+            // حل الثلاثة صح
+            lockIcon.classList.add('unlocked');
+            lockIcon.innerText = '🔓';
+            guideText.innerText = "رائع جداً يا بطل! إجاباتك كلها صحيحة وتم فتح القفل، تمت إضافة 50 نقطة!";
+            
+            if (!completedStages.includes(currentStageIndex)) {
+                completedStages.push(currentStageIndex);
+                totalPoints += 50;
+                localStorage.setItem('abraham_completed_20', JSON.stringify(completedStages));
+                localStorage.setItem('abraham_pts_20', totalPoints);
+                totalPointsEl.innerText = totalPoints;
+            }
+
+            // العودة للمراحل بعد ثانية ونصف تلقائياً
+            setTimeout(() => {
+                playArea.style.display = 'none';
+                renderStagesMenu();
+                stagesGrid.style.display = 'grid';
+
+                if (completedStages.length === 20) {
+                    document.getElementById('stages-grid').style.display = 'none';
+                    document.querySelector('h1').style.display = 'none';
+                    document.querySelector('.guide-container').style.display = 'none';
+                    document.getElementById('final-score-val').innerText = totalPoints;
+                    finalScreen.style.display = 'block';
+                    guideText.innerText = "تهانينا! لقد ختمت اللعبة بالكامل!";
+                } else {
+                    guideText.innerText = "اختر مرحلة جديدة لمواصلة رحلة إبراهيم!";
+                }
+            }, 1500);
+
+        } else {
+            // يوجد إجابات خاطئة
+            lockIcon.classList.add('shake');
+            setTimeout(() => lockIcon.classList.remove('shake'), 400);
+            guideText.innerText = "⚠️ هناك إجابات خاطئة! ركز في التصحيح وأعد المحاولة من جديد.";
+            
+            // إضافة زر إعادة المحاولة السريع إذا لم يكن موجوداً
+            if (!document.getElementById('retry-btn')) {
+                const retryArea = document.createElement('div');
+                retryArea.style.marginTop = '15px';
+                retryArea.innerHTML = `<button id="retry-btn" class="action-btn" style="background: var(--wrong-clr); border-color: var(--wrong-clr);" onclick="startStage(${currentStageIndex})">🔄 إخفاق! إعادة المحاولة</button>`;
+                questionsBox.appendChild(retryArea);
+            }
+        }
+    }
+
+    function backToStagesMenu() {
+        playArea.style.display = 'none';
+        renderStagesMenu();
+        stagesGrid.style.display = 'grid';
+        guideText.innerText = "اختر مرحلة من اللوحة لمتابعة التحدي!";
+    }
+
+    function resetAllGame() {
+        localStorage.removeItem('abraham_completed_20');
+        localStorage.removeItem('abraham_pts_20');
+        location.reload();
+    }
+
+    // التهيئة الأولى
+    renderStagesMenu();
+</script>
+</body>
+</html>

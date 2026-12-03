@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جولة ترتيب الأحداث | مسابقة العباقرة Ultra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-pink: #f472b6;
+            --bg-pink-dark: #db2777;
+            --card-bg: rgba(15, 23, 42, 0.72);
+            --card-border: rgba(244, 114, 182, 0.35);
+            --text-white: #ffffff;
+            --text-dark: #fdf2f8;
+            --accent-gold: #facc15;
+            --accent-glow: rgba(250, 204, 21, 0.45);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --visited: rgba(100, 116, 139, 0.4);
+            --cyber-pink: #f472b6;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background-color: #030712;
+            color: var(--text-white); 
+            padding: 25px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+
+        /* خلفية تفاعلية بـ Canvas (جزيئات وردية وكونسليشن تفاعلي) */
+        #quantum-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow-orb {
+            position: fixed;
+            width: 580px; height: 580px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(219, 39, 119, 0.3) 0%, rgba(244, 114, 182, 0.1) 50%, transparent 75%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            filter: blur(55px);
+            animation: orbPulse 9s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes orbPulse {
+            0% { transform: translate(-55%, -45%) scale(0.95); opacity: 0.5; }
+            100% { transform: translate(-45%, -55%) scale(1.25); opacity: 0.9; }
+        }
+
+        /* زر الصفارة */
+        .horn-btn {
+            position: fixed;
+            top: 20px; left: 20px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6), inset 0 2px 5px rgba(255,255,255,0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+        .horn-btn:hover { transform: scale(1.12) rotate(-3deg); box-shadow: 0 0 40px rgba(239, 68, 68, 0.9); }
+        .horn-btn:active { transform: scale(0.95); }
+
+        /* --- Selection Screen --- */
+        .selection-screen { 
+            display: block; 
+            text-align: center; 
+            width: 100%; 
+            max-width: 940px; 
+            position: relative;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            padding: 40px 30px;
+            border-radius: 32px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.15);
+            animation: fadeInDown 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        .grid-header { 
+            font-size: 2.7rem;
+            font-weight: 900; 
+            margin-bottom: 25px; 
+            background: linear-gradient(135deg, #fff 30%, var(--cyber-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .questions-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 16px; 
+            margin-bottom: 30px; 
+            transform-style: preserve-3d;
+        }
+
+        .grid-btn { 
+            background: rgba(255, 255, 255, 0.06); 
+            backdrop-filter: blur(10px);
+            padding: 22px 14px; 
+            border-radius: 18px; 
+            text-align: center; 
+            cursor: pointer; 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            font-size: 1.25rem; 
+            font-weight: 900; 
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); 
+            color: var(--text-white); 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.25), transparent);
+            transition: 0.5s;
+        }
+        .grid-btn:hover::before { left: 100%; }
+
+        .grid-btn:hover { 
+            background: linear-gradient(135deg, var(--cyber-pink), var(--bg-pink-dark));
+            color: #fff; 
+            transform: translateY(-8px) scale(1.06) translateZ(15px); 
+            box-shadow: 0 15px 35px rgba(244, 114, 182, 0.5); 
+            border-color: #fff;
+        }
+
+        .grid-btn.visited { opacity: 0.65; background: var(--visited); } 
+        .grid-btn.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--success); color: #4ade80; box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); } 
+        
+        /* --- Question Screen --- */
+        .question-screen { 
+            display: none; 
+            width: 100%; 
+            max-width: 820px; 
+            background: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px 35px; 
+            border-radius: 32px; 
+            border: 2px solid var(--card-border); 
+            text-align: center; 
+            box-shadow: 0 30px 70px rgba(0,0,0,0.8), inset 0 1px 2px rgba(255,255,255,0.2); 
+            animation: zoomBounceIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .q-title-large { 
+            color: var(--text-white); 
+            font-size: 2.2rem; 
+            font-weight: 900; 
+            margin-bottom: 25px; 
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .timer-large { 
+            font-size: 3rem; 
+            color: var(--bg-pink-dark); 
+            font-weight: 900; 
+            margin-bottom: 15px; 
+            display: inline-block; 
+            padding: 8px 40px; 
+            background: #ffffff;
+            border-radius: 50px; 
+            text-align: center; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .timer-red { 
+            color: var(--danger) !important; 
+            animation: shake 0.4s infinite; 
+        }
+
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        
+        .events-container-styled { text-align: right; margin-bottom: 30px; display: flex; flex-direction: column; gap: 14px; }
+
+        .event-item-styled { 
+            background: rgba(30, 41, 59, 0.75); 
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 20px 22px; 
+            border-radius: 18px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-start; 
+            gap: 18px; 
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .event-item-styled:hover { border-color: var(--cyber-pink); transform: translateX(-4px); }
+
+        .event-item-styled input[type="number"] { 
+            width: 60px; 
+            height: 50px; 
+            border-radius: 12px; 
+            border: 2px solid var(--cyber-pink); 
+            text-align: center; 
+            font-size: 1.5rem; 
+            font-weight: 900;
+            background: rgba(15, 23, 42, 0.9); 
+            color: var(--accent-gold); 
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .event-item-styled input[type="number"]:focus {
+            border-color: var(--accent-gold);
+            background: #030712;
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: scale(1.05);
+        }
+
+        .question-controls { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+
+        .control-btn-styled { 
+            padding: 14px 28px; 
+            border-radius: 16px; 
+            font-weight: 900; 
+            cursor: pointer; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+            color: #fff; 
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 1.15rem; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .control-btn-styled:hover { 
+            transform: translateY(-4px) scale(1.04); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold), #d97706) !important; color: #030712 !important; border-color: var(--accent-gold) !important; box-shadow: 0 6px 20px var(--accent-glow) !important; }
+        .btn-gold:hover { box-shadow: 0 10px 30px var(--accent-glow) !important; }
+
+        .btn-check { background: linear-gradient(135deg, #22c55e, #15803d) !important; border-color: #22c55e !important; }
+        .btn-timer { background: linear-gradient(135deg, #38bdf8, #0284c7) !important; border-color: #38bdf8 !important; color: #030712 !important; }
+
+        .btn-back { background: rgba(255, 255, 255, 0.1) !important; color: #cbd5e1 !important; }
+
+        .result-msg-styled { margin-top: 25px; font-weight: 900; font-size: 1.6rem; text-align: center; min-height: 40px; animation: popUpResult 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        
+        .overall-controls { margin-top: 25px; text-align: center; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+        .reset-all-btn { 
+            background: rgba(239, 68, 68, 0.15); 
+            border: 1px solid rgba(239, 68, 68, 0.4); 
+            color: #f87171; 
+            padding: 12px 22px; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            font-weight: 800;
+            transition: all 0.3s ease; 
+        }
+
+        .reset-all-btn:hover { background: var(--danger); color: #ffffff; border-color: var(--danger); transform: translateY(-3px); }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes zoomBounceIn {
+            from { opacity: 0; transform: scale(0.65) translateY(30px) rotateX(15deg); }
+            to { opacity: 1; transform: scale(1) translateY(0) rotateX(0deg); }
+        }
+        @keyframes popUpResult {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .questions-grid { grid-template-columns: repeat(2, 1fr); }
+            .event-item-styled { font-size: 1rem; padding: 14px; }
+            .grid-header { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="quantum-bg"></canvas>
+    <div class="ambient-glow-orb"></div>
+
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" class="horn-btn">🚨 صفارة</button>
+
+    <div id="selection-screen" class="selection-screen">
+        <h1 class="grid-header">📅 جولة ترتيب الأحداث</h1>
+        <div class="questions-grid" id="questions-grid"></div>
+        <div class="overall-controls">
+            <button class="control-btn-styled btn-back" onclick="window.location.href='index.html'">العودة للقائمة الرئيسية 🏠</button>
+            <button class="reset-all-btn" onclick="resetGameStatus()">تصفير حالة الكروت 🔄</button>
+        </div>
+    </div>
+
+    <div id="question-screen" class="question-screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+            <button class="control-btn-styled btn-back" onclick="backToSelection()">العودة للاختيار 🔙</button>
+            <button class="control-btn-styled btn-timer" onclick="startTimer()">بدء التايمر ▶️</button>
+        </div>
+        <div class="timer-large" id="timer">30</div>
+        <h2 id="q-title" class="q-title-large">عنوان السؤال</h2>
+        <div id="events-list" class="events-container-styled"></div>
+        <div class="question-controls">
+            <button id="check-btn" class="control-btn-styled btn-check" onclick="checkAnswer()">تصحيح الإجابة ✅</button>
+            <button id="answer-btn" class="control-btn-styled btn-gold" onclick="showAnswer()">عرض الحل 💡</button>
+        </div>
+        <p id="result-msg" class="result-msg-styled"></p>
+    </div>
+
+    <script>
+        // --- محرك الخلفية التفاعلية الفائق (Quantum-Pink Constellation) ---
+        const canvas = document.getElementById('quantum-bg');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let mouse = { x: -1000, y: -1000, active: false };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+        });
+        window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.z = Math.random() * 2 + 0.5;
+                this.vx = (Math.random() - 0.5) * 0.8 * this.z;
+                this.vy = (Math.random() - 0.5) * 0.8 * this.z;
+                this.size = Math.random() * 2.2 * this.z;
+                this.alpha = Math.random() * 0.6 + 0.2;
+                this.color = Math.random() > 0.4 ? '#f472b6' : '#facc15';
+                this.angle = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.angle += 0.02;
+                this.x += this.vx + Math.cos(this.angle) * 0.25;
+                this.y += this.vy + Math.sin(this.angle) * 0.25;
+
+                if (mouse.active) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 160) {
+                        let force = (160 - dist) / 160;
+                        this.x -= (dx / dist) * force * 3;
+                        this.y -= (dy / dist) * force * 3;
+                    }
+                }
+                if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha * (0.6 + 0.4 * Math.sin(this.angle));
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+        function animateCanvas() {
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.28)';
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 115) {
+                        ctx.save();
+                        ctx.globalAlpha = (1 - dist / 115) * 0.22;
+                        ctx.strokeStyle = '#f472b6';
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        function attachTiltEffect(el) {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width/2;
+                const y = e.clientY - rect.top - rect.height/2;
+                el.style.transform = `translateY(-8px) scale(1.06) rotateX(${-y*0.18}deg) rotateY(${x*0.18}deg) translateZ(15px)`;
+            });
+            el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+        }
+
+        // --- البيانات والمنطق ---
+        const questionsData = [
+            { id:1, title:"قصة يوسف", e: ["يوسف يفسر حلم فرعون مصر", "يوسف يلبس القميص الملون الذي صنعه له أبوه يعقوب", "إخوة يوسف يبيعونه للتجار"], ans: ["3", "1", "2"] },
+            { id:2, title:"قصة موسى", e: ["موسى يستلم لوحي الوصايا العشر على الجبل", "أم موسى تضعه في سبت في النهر", "موسى يضرب البحر بالعصا وينشق نصفين"], ans: ["3", "1", "2"] },
+            { id:3, title:"قصة يونان", e: ["الحوت يقذف يونان إلى البر", "يونان يركب السفينة ويهرب", "يونان يصلي في بطن الحوت 3 أيام"], ans: ["3", "1", "2"] },
+            { id:4, title:"قصة ميلاد يسوع", e: ["المجوس يقدمون الذهب واللبان والمر", "الملاك يظهر لمريم ويبشرها", "ولادة يسوع في مغارة بيت لحم"], ans: ["3", "1", "2"] },
+            { id:5, title:"قصة داود وجليات", e: ["داود يأخذ خمسة أحجار ملساء ومقلاعاً", "داود يقتل جليات ويفرح الشعب", "داود يرعى الغنم ويعزف على القيثارة"], ans: ["2", "3", "1"] },
+            { id:6, title:"قصة نوح", e: ["الطوفان ينتهي والحمامة ترجع بغصن زيتون", "نوح يبني الفلك من الخشب", "الحيوانات تدخل الفلك ويسد الله الباب"], ans: ["3", "1", "2"] },
+            { id:7, title:"قصة إبراهيم وإسحق", e: ["الله يرسل كبشاً ليفدي إسحق", "ولادة إسحق في شيخوخة إبراهيم وسارة", "إبراهيم يأخذ إسحق ويصعد إلى الجبل ليقدمه ذبيحة"], ans: ["3", "1", "2"] },
+            { id:8, title:"أحداث أسبوع الآلام", e: ["يسوع يصلب على جبل الجلجثة", "يسوع يدخل أورشليم والناس ترفع سعف النخل", "يسوع يأكل العشاء الأخير مع تلاميذه"], ans: ["3", "1", "2"] },
+            { id:9, title:"قصة دانيال", e: ["الملك يرى دانيال حياً ويخرجه من الجب", "دانيال يصلي في غرفته 3 مرات يومياً", "الحراس يلقون دانيال في جب الأسود"], ans: ["3", "1", "2"] },
+            { id:10, title:"قصة لعازر", e: ["يسوع يبكي عند القبر ويقول: لعازر هلم خارجاً", "لعازر يمرض ويموت ويمدفن في القبر", "لعازر يقوم ويمشي وهو ملفوف بالأقمطة"], ans: ["2", "1", "3"] },
+            { id:11, title:"قصة زكا", e: ["زكا ينزل بسرعة ويفرح بيسوع في بيته", "زكا يصعد فوق شجرة جميزة ليرى يسوع", "يسوع يقف تحت الشجرة وينادي زكا باسمه"], ans: ["3", "1", "2"] },
+            { id:12, title:"قصة آدم وحواء", e: ["الله يخلق آدم من تراب الأرض", "آدم وحواء يخرجان من جنة عدن", "الحية تضحك على حواء وتأكل من الشجرة"], ans: ["1", "3", "2"] },
+            { id:13, title:"قصة السامرية", e: ["المرأة السامرية تترك جرتها وتذهب لتبشر أهل مدينتها", "يسوع يجلس عند بئر يعقوب وهو متعب", "المرأة تأتي لتستقي ماء ويسوع يطلب منها لتشرب"], ans: ["3", "1", "2"] },
+            { id:14, title:"قصة المعمودية", e: ["يوحنا يعمد يسوع في مياه نهر الأردن", "الروح القدس يظهر على شكل حمامة وينزل على يسوع", "يسوع يذهب إلى يوحنا عند النهر"], ans: ["2", "3", "1"] },
+            { id:15, title:"قصة شمشون", e: ["شمشون يضرب الأسد ويشقه بيده", "دليلة تقص شعر شمشون وتضيع قوته", "شمشون يهدم المعبد على أعدائه"], ans: ["1", "2", "3"] },
+            { id:16, title:"قصة شفاء المفلوج", e: ["يسوع يقول للمفلوج: قم احمل سريرك وامشِ", "الرجال الأربعة ينقبون سقف البيت ويدلون السرير", "أربعة رجال يحملون المفلوج ويجدون البيت مزدحماً"], ans: ["3", "2", "1"] },
+            { id:17, title:"قصة إشباع الجموع", e: ["التلاميذ يجمعون الكسر الفاضلة وتملأ 12 قفة", "غلام صغير يقدم خمسة أرغفة وسمكتين", "يسوع يبارك الطعام ويوزعه على الآلاف وجميعهم يشبعون"], ans: ["2", "3", "1"] },
+            { id:18, title:"قصة صموئيل", e: ["حنة تأخذ ابنها صموئيل ليعيش في الهيكل ويخدم الرب", "الرب ينادي صموئيل ليلاً وصموئيل يقول: تكلم لأن عبدك سامع", "حنة تصلي وتبكي وتطلب من الله أن يعطيها ابناً"], ans: ["3", "1", "2"] },
+            { id:19, title:"قصة القيامة", e: ["توما يرى جروح يسوع ويقول: ربي وإلهي", "مريم المجدلية تذهب للقبر وتجده فارغاً والملاك يخبرها أنه قام", "يسوع يظهر للتلاميذ في العلية والأبواب مغلقة وكان توما غائباً"], ans: ["3", "1", "2"] },
+            { id:20, title:"قصة بطرس وصيد السمك", e: ["الشباك تمتلئ بالسمك الكثير حتى بدأت تتخرق", "يسوع يقول لبطرس: ابعد إلى العمق وألقوا شباككم", "بطرس والتلاميذ يتعبون الليل كله ولا يصطادون شيئاً"], ans: ["3", "2", "1"] }
+        ];
+
+        let currentQuestionIndex = -1;
+        let timerInterval;
+        let t = 30;
+
+        window.onload = function() {
+            populateSelectionGrid();
+        };
+
+        function populateSelectionGrid() {
+            const grid = document.getElementById('questions-grid');
+            grid.innerHTML = '';
+            questionsData.forEach((q, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'grid-btn';
+                btn.innerText = `سؤال ${q.id}`;
+                attachTiltEffect(btn);
+                const status = localStorage.getItem('ultra_pink_q_' + q.id);
+                if (status === 'correct') btn.classList.add('correct');
+                else if (status === 'visited') btn.classList.add('visited');
+                btn.onclick = () => openQuestion(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openQuestion(index) {
+            currentQuestionIndex = index;
+            const q = questionsData[index];
+            document.getElementById('q-title').innerText = q.title;
+            const eventsList = document.getElementById('events-list');
+            eventsList.innerHTML = q.e.map((e, i) => `
+                <div class="event-item-styled">
+                    <input type="number" id="inp${i}" min="1" max="3" placeholder="#">
+                    <span>${e}</span>
+                </div>
+            `).join('');
+            
+            // ربط التنقل بالـ Enter
+            for(let i=0; i<3; i++) {
+                document.getElementById('inp'+i).addEventListener('keydown', (e) => {
+                    if(e.key === 'Enter') {
+                        if(i < 2) document.getElementById('inp'+(i+1)).focus();
+                        else checkAnswer();
+                    }
+                });
+            }
+
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerText = "30";
+            document.getElementById('timer').classList.remove('timer-red');
+            document.getElementById('result-msg').innerText = "";
+            t = 30;
+            document.getElementById('selection-screen').style.display = 'none';
+            document.getElementById('question-screen').style.display = 'block';
+            setTimeout(() => document.getElementById('inp0').focus(), 150);
+            
+            const visitedKey = 'ultra_pink_q_' + q.id;
+            if (localStorage.getItem(visitedKey) !== 'correct') {
+                localStorage.setItem(visitedKey, 'visited');
+            }
+        }
+
+        function backToSelection() {
+            clearInterval(timerInterval);
+            document.getElementById('question-screen').style.display = 'none';
+            document.getElementById('selection-screen').style.display = 'block';
+            populateSelectionGrid();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            t = 30;
+            const timerEl = document.getElementById('timer');
+            timerEl.innerText = t;
+            timerEl.classList.remove('timer-red');
+            timerInterval = setInterval(() => {
+                t--;
+                timerEl.innerText = t;
+                if (t === 5) timerEl.classList.add('timer-red');
+                if (t <= 0) {
+                    clearInterval(timerInterval);
+                    const msgEl = document.getElementById('result-msg');
+                    msgEl.innerText = "❌ انتهى الوقت!";
+                    msgEl.style.color = "#f87171";
+                }
+            }, 1000);
+        }
+
+        function checkAnswer() {
+            clearInterval(timerInterval);
+            const q = questionsData[currentQuestionIndex];
+            let correct = true;
+            for (let i = 0; i < 3; i++) {
+                if (document.getElementById('inp' + i).value !== q.ans[i]) correct = false;
+            }
+            const msgEl = document.getElementById('result-msg');
+            if (correct) {
+                msgEl.innerText = "🎉 إجابة صحيحة مبهرة!";
+                msgEl.style.color = "#4ade80";
+                localStorage.setItem('ultra_pink_q_' + q.id, 'correct');
+            } else {
+                msgEl.innerText = "❌ إجابة خاطئة! حاول مجدداً";
+                msgEl.style.color = "#f87171";
+            }
+        }
+
+        function showAnswer() {
+            clearInterval(timerInterval);
+            const q = questionsData[currentQuestionIndex];
+            const msgEl = document.getElementById('result-msg');
+            msgEl.innerHTML = `الترتيب الصحيحة: <span style="color:#facc15">${q.ans.join(" 👈 ")}</span>`;
+        }
+
+        function resetGameStatus() {
+            if (confirm("هل تريد تصفير جميع إنجازات جولة الترتيب؟")) {
+                for (let i = 1; i <= 20; i++) localStorage.removeItem('ultra_pink_q_' + i);
+                populateSelectionGrid();
+            }
+        }
+    </script>
+</body>
+</html>

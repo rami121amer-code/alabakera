@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة التحكم الرئيسية | مسابقة العباقرة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #07111e;
+            --panel-color: #0d1b2a;
+            --border-sky: #00d2ff;
+            --sky-accent: #38bdf8;
+            --text-light: #e0f2fe;
+            --correct-clr: #10b981;
+            --wrong-clr: #f43f5e;
+            --font-main: 'Cairo', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: var(--border-sky);
+            text-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-sky);
+            padding-bottom: 10px;
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+
+        .control-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .panel {
+            background: var(--panel-color);
+            border: 2px solid var(--border-sky);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .panel h2 {
+            font-size: 1.4rem;
+            color: var(--sky-accent);
+            margin-bottom: 15px;
+            border-bottom: 1px dashed rgba(0,210,255,0.3);
+            padding-bottom: 8px;
+        }
+
+        .teams-status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .team-box {
+            background: rgba(0, 210, 255, 0.05);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .team-name-input {
+            background: var(--bg-color);
+            border: 1px solid var(--border-sky);
+            color: #fff;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--border-sky);
+            margin: 10px 0;
+        }
+
+        .score-btns {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            background: var(--border-sky);
+            color: var(--bg-color);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-sm:hover { transform: scale(1.1); }
+        .btn-danger { background: var(--wrong-clr); color: #fff; }
+
+        .links-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .link-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(0,210,255,0.2);
+        }
+
+        .link-url {
+            color: var(--sky-accent);
+            font-size: 0.85rem;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .ready-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .not-ready { background: rgba(244, 63, 94, 0.2); color: var(--wrong-clr); border: 1px solid var(--wrong-clr); }
+        .is-ready { background: rgba(16, 185, 129, 0.2); color: var(--correct-clr); border: 1px solid var(--correct-clr); }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        label { font-size: 0.95rem; font-weight: bold; color: var(--text-light); }
+
+        select, input[type="number"], textarea {
+            background: var(--bg-color);
+            border: 2px solid var(--border-sky);
+            color: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border: 2px solid var(--border-sky);
+            color: #fff;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+            text-decoration: none;
+            display: block;
+        }
+        .action-btn:hover {
+            background: var(--border-sky);
+            color: var(--bg-color);
+            box-shadow: 0 0 25px var(--border-sky);
+        }
+
+        /* شبكة أزرار إرسال الأسئلة السريعة للفريقين */
+        .question-grid-panel {
+            margin-top: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px dashed var(--border-sky);
+        }
+        .q-buttons-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .q-num-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-sky);
+            color: var(--sky-accent);
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .q-num-btn:hover { background: var(--border-sky); color: var(--bg-color); transform: scale(1.05); }
+
+        .buzz-alert {
+            background: rgba(245, 158, 11, 0.15);
+            border: 2px solid #f59e0b;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .buzz-alert h3 { color: #f59e0b; font-size: 1.1rem; margin-bottom: 5px; }
+        .buzz-alert p { font-size: 1rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>🎮 لوحة التحكم المركزية (Host Control Room)</h1>
+
+    <div class="control-container">
+        
+        <div class="panel">
+            <h2>👥 إدارة الفرق والاتصال (Wi-Fi)</h2>
+            
+            <div class="teams-status-grid">
+                <div class="team-box">
+                    <input type="text" class="team-name-input" id="host-team1-name" value="مزيكا">
+                    <div class="score-display" id="host-team1-score">280</div>
+                    <div class="score-btns">
+                        <button class="btn-sm" onclick="adjustScore(1, 10)">+</button>
+                        <button class="btn-sm btn-danger" onclick="adjustScore(1, -10)">-</button>
+                    </div>
+                </div>
+
+                <div class="team-box">
+                    <input type="text" class="team-name-input" id="host-team2-name" value="الحريفة">
+                    <div class="score-display" id="host-team2-score">250</div>
+                    <div class="score-btns">
+                        <button class="btn-sm" onclick="adjustScore(2, 10)">+</button>
+                        <button class="btn-sm btn-danger" onclick="adjustScore(2, -10)">-</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2>🔗 روابط التابلت</h2>
+            <div class="links-box">
+                <div class="link-row">
+                    <div>
+                        <strong>تابلت 1:</strong> <a href="tablet.html?team=1" target="_blank" class="link-url" id="url-team1">tablet.html?team=1</a>
+                    </div>
+                    <div id="status-team1" class="ready-badge not-ready">غير متصل</div>
+                </div>
+                <div class="link-row">
+                    <div>
+                        <strong>تابلت 2:</strong> <a href="tablet.html?team=2" target="_blank" class="link-url" id="url-team2">tablet.html?team=2</a>
+                    </div>
+                    <div id="status-team2" class="ready-badge not-ready">غير متصل</div>
+                </div>
+            </div>
+
+            <div class="buzz-alert">
+                <h3>⚡ حالة السرعة (Buzz-In):</h3>
+                <p id="buzz-winner-text">في انتظار إرسال سؤال للبدء...</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>🎯 اختيار الكارت وبث الأسئلة للتابلتين</h2>
+            
+            <div class="controls-group">
+                <div>
+                    <label>اختر الكارت / الصفحة:</label>
+                    <select id="selected-card-file" onchange="updateCardPageLink()">
+                        <option value="mental_abilities.html">🧠 قدرات ذهنية</option>
+                        <option value="abraham_lock.html">⛰️ حياة إبراهيم (افتح القفل)</option>
+                        <option value="bus_complete.html">🚌 أتوبيس كومبليت</option>
+                        <option value="light_q.html">💡 أسئلة خفيفة</option>
+                    </select>
+                </div>
+
+                <a href="mental_abilities.html" target="_blank" class="action-btn" id="open-card-page-btn" style="margin-top: 5px;">📂 فتح صفحة الكارت الكاملة عندك</a>
+
+                <div>
+                    <label>اكتب السؤال أو اختر رقمه لإرساله للتابلتين:</label>
+                    <textarea id="question-text" rows="2" placeholder="اكتب نص السؤال هنا..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label>التايمر (ثواني):</label>
+                        <input type="number" id="question-timer" value="20" min="5" max="60">
+                    </div>
+                </div>
+
+                <div class="question-grid-panel">
+                    <label>⚡ إرسال سؤال جاهز برقم (1 إلى 10):</label>
+                    <div class="q-buttons-container" id="quick-q-buttons">
+                        </div>
+                </div>
+
+                <button class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 10px;" onclick="broadcastCustomQuestion()">🚀 إرسال السؤال المكتوب للتابلتين</button>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    window.onload = function() {
+        const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+        document.getElementById('url-team1').href = basePath + 'tablet.html?team=1';
+        document.getElementById('url-team1').innerText = basePath + 'tablet.html?team=1';
+        document.getElementById('url-team2').href = basePath + 'tablet.html?team=2';
+        document.getElementById('url-team2').innerText = basePath + 'tablet.html?team=2';
+
+        generateQuickQuestionButtons();
+        setInterval(syncSystemState, 500);
+    };
+
+    let score1 = parseInt(localStorage.getItem('game_score1')) || 280;
+    let score2 = parseInt(localStorage.getItem('game_score2')) || 250;
+    document.getElementById('host-team1-score').innerText = score1;
+    document.getElementById('host-team2-score').innerText = score2;
+
+    function adjustScore(team, amount) {
+        if(team === 1) {
+            score1 += amount;
+            document.getElementById('host-team1-score').innerText = score1;
+            localStorage.setItem('game_score1', score1);
+        } else {
+            score2 += amount;
+            document.getElementById('host-team2-score').innerText = score2;
+            localStorage.setItem('game_score2', score2);
+        }
+    }
+
+    function updateCardPageLink() {
+        const select = document.getElementById('selected-card-file');
+        document.getElementById('open-card-page-btn').href = select.value;
+    }
+
+    function generateQuickQuestionButtons() {
+        const container = document.getElementById('quick-q-buttons');
+        container.innerHTML = '';
+        for(let i = 1; i <= 10; i++) {
+            const btn = document.createElement('div');
+            btn.className = 'q-num-btn';
+            btn.innerText = i;
+            btn.onclick = () => sendQuickQuestion(i);
+            container.appendChild(btn);
+        }
+    }
+
+    function sendQuickQuestion(qNum) {
+        const cardFile = document.getElementById('selected-card-file').value;
+        const timer = document.getElementById('question-timer').value;
+        const cardNames = {
+            'mental_abilities.html': '🧠 قدرات ذهنية',
+            'abraham_lock.html': '⛰️ حياة إبراهيم',
+            'bus_complete.html': '🚌 أتوبيس كومبليت',
+            'light_q.html': '💡 أسئلة خفيفة'
+        };
+
+        const qTitle = `${cardNames[cardFile] || 'سؤال'} - السؤال رقم ${qNum}`;
+        
+        localStorage.removeItem('current_buzz_winner');
+        localStorage.setItem('active_question_data', JSON.stringify({
+            card: cardNames[cardFile],
+            question: qTitle,
+            timer: parseInt(timer),
+            timestamp: Date.now()
+        }));
+
+        document.getElementById('question-text').value = qTitle;
+        alert(`تم بث السؤال رقم ${qNum} للتابلتين في نفس اللحظة!`);
+    }
+
+    function broadcastCustomQuestion() {
+        const qText = document.getElementById('question-text').value;
+        const timer = document.getElementById('question-timer').value;
+        if(!qText) {
+            alert('الرجاء كتابة نص السؤال أولاً!');
+            return;
+        }
+
+        localStorage.removeItem('current_buzz_winner');
+        localStorage.setItem('active_question_data', JSON.stringify({
+            card: 'مواجهة مباشرة',
+            question: qText,
+            timer: parseInt(timer),
+            timestamp: Date.now()
+        }));
+        alert('تم إرسال السؤال للتابلتين بنجاح!');
+    }
+
+    function syncSystemState() {
+        const t1Ready = localStorage.getItem('tablet_1_ready') === 'true';
+        const t2Ready = localStorage.getItem('tablet_2_ready') === 'true';
+
+        document.getElementById('status-team1').className = t1Ready ? 'ready-badge is-ready' : 'ready-badge not-ready';
+        document.getElementById('status-team1').innerText = t1Ready ? 'جاهز (Ready) ✅' : 'غير جاهز';
+
+        document.getElementById('status-team2').className = t2Ready ? 'ready-badge is-ready' : 'ready-badge not-ready';
+        document.getElementById('status-team2').innerText = t2Ready ? 'جاهز (Ready) ✅' : 'غير جاهز';
+
+        const buzzData = JSON.parse(localStorage.getItem('current_buzz_winner') || 'null');
+        const t1Name = localStorage.getItem('tablet_1_name') || 'مزيكا';
+        const t2Name = localStorage.getItem('tablet_2_name') || 'الحريفة';
+
+        if (buzzData) {
+            const winnerName = buzzData.team === '1' ? t1Name : t2Name;
+            document.getElementById('buzz-winner-text').innerHTML = `🚨 الفريق الأسرع في الضغط: <span style="color: var(--correct-clr); font-size: 1.2rem;">${winnerName}</span>`;
+        } else {
+            document.getElementById('buzz-winner-text').innerText = 'في انتظار ضغط أحد الفريقين على زر الإجابة...';
+        }
+    }
+</script>
+</body>
+</html>

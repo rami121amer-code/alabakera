@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جولة الشخصيات الجامعية | مسابقة العباقرة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0705;
+            --card-bg: rgba(45, 24, 16, 0.75);
+            --orange-primary: #ff6600;
+            --orange-light: #ffaa33;
+            --gold: #ffcc00;
+            --white: #ffffff;
+            --green: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            perspective: 1400px;
+        }
+
+        /* خلفية ديناميكية عميقة ومتحركة */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -4;
+            background: 
+                radial-gradient(circle at 15% 20%, rgba(255, 102, 0, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(255, 204, 0, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(45, 15, 8, 0.9) 0%, rgba(11, 7, 5, 0.98) 100%);
+            animation: bgShift 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% { transform: scale(1); filter: hue-rotate(0deg); }
+            100% { transform: scale(1.05); filter: hue-rotate(15deg); }
+        }
+
+        /* شبكة إضاءة متحركة في الخلفية */
+        .cyber-grid {
+            position: fixed;
+            top: 0; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(255, 102, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 102, 0, 0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -3;
+            transform: rotateX(60deg) translateY(-100px);
+            animation: gridFlow 25s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridFlow {
+            0% { transform: rotateX(60deg) translateY(0); }
+            100% { transform: rotateX(60deg) translateY(60px); }
+        }
+
+        /* أشخاص/أطياف كرتونية خلفية تتجول بحركة انسيابية */
+        .bg-characters-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .wandering-npc {
+            position: absolute;
+            opacity: 0.18;
+            filter: blur(1.5px);
+            animation: wanderNPC 32s infinite linear;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wandering-npc svg {
+            width: 70px;
+            height: 90px;
+            fill: var(--orange-light);
+            animation: floatNPC 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes wanderNPC {
+            0% { transform: translate(-10vw, 85vh) scale(0.7); }
+            25% { transform: translate(30vw, 40vh) scale(0.9); }
+            50% { transform: translate(75vw, 60vh) scale(0.8); }
+            75% { transform: translate(40vw, 20vh) scale(1.1); }
+            100% { transform: translate(110vw, 70vh) scale(0.7); }
+        }
+
+        @keyframes floatNPC {
+            0% { transform: translateY(0) rotate(-3deg); }
+            100% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            z-index: 2;
+        }
+
+        header h1 {
+            color: var(--orange-light);
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-shadow: 0 0 25px rgba(255, 102, 0, 0.6), 0 2px 10px rgba(0,0,0,0.8);
+            letter-spacing: 1px;
+            animation: titlePulse 3s infinite alternate;
+        }
+
+        @keyframes titlePulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255,102,0,0.4)); }
+            100% { transform: scale(1.03); filter: drop-shadow(0 0 25px rgba(255,170,51,0.8)); }
+        }
+
+        /* حاوية الشخصية الظريفة الأساسية */
+        .peeking-character {
+            position: fixed;
+            top: -140px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 170px;
+            height: 130px;
+            z-index: 1000;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .peeking-character.peek {
+            transform: translateX(-50%) translateY(140px);
+        }
+
+        .char-body {
+            position: absolute;
+            bottom: 0;
+            left: 25px;
+            width: 120px;
+            height: 95px;
+            background: linear-gradient(135deg, var(--orange-primary), #b33900);
+            border-bottom-left-radius: 60px;
+            border-bottom-right-radius: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8), inset 0 2px 10px rgba(255,255,255,0.3);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .eyes-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 5px;
+        }
+
+        .eye {
+            width: 19px;
+            height: 23px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .pupil {
+            width: 9px;
+            height: 11px;
+            background: #0b0705;
+            border-radius: 50%;
+            position: absolute;
+            top: 6px;
+            left: 5px;
+            animation: lookAround 3s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes lookAround {
+            0% { transform: translate(0, 0); }
+            30% { transform: translate(5px, 2px); }
+            60% { transform: translate(-4px, -3px); }
+            100% { transform: translate(3px, -2px); }
+        }
+
+        .hand {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: var(--orange-light);
+            border-radius: 50%;
+            bottom: -8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .hand.left { left: 8px; }
+        .hand.right { right: 8px; }
+
+        .peeking-character.peek .hand.left { animation: waveHighLeft 0.4s infinite alternate ease-in-out; }
+        .peeking-character.peek .hand.right { animation: waveHighRight 0.4s infinite alternate ease-in-out; animation-delay: 0.15s; }
+
+        @keyframes waveHighLeft {
+            0% { transform: translate(-12px, -10px) rotate(-15deg); }
+            100% { transform: translate(-22px, -35px) rotate(-65deg) scale(1.25); }
+        }
+
+        @keyframes waveHighRight {
+            0% { transform: translate(12px, -10px) rotate(15deg); }
+            100% { transform: translate(22px, -35px) rotate(65deg) scale(1.25); }
+        }
+
+        .thought-bubble {
+            position: absolute;
+            top: 10px;
+            right: -185px;
+            background: var(--white);
+            color: var(--bg-color);
+            padding: 12px 20px;
+            border-radius: 24px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.4) translateX(-20px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .thought-bubble::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -11px;
+            transform: translateY(-50%);
+            border-width: 10px 13px 10px 0;
+            border-style: solid;
+            border-color: transparent var(--white) transparent transparent;
+        }
+
+        .peeking-character.peek .thought-bubble {
+            opacity: 1;
+            transform: scale(1) translateX(0);
+        }
+
+        /* حاوية المحتوى الرئيسية */
+        .main-container {
+            width: 100%;
+            max-width: 980px;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 102, 0, 0.4);
+            border-radius: 25px;
+            padding: 35px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.15);
+            margin-top: 25px;
+            z-index: 2;
+            transform-style: preserve-3d;
+        }
+
+        .page { display: none; flex-direction: column; }
+        .page.active { display: flex; animation: pageAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        @keyframes pageAppear {
+            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, rgba(255, 102, 0, 0.15), rgba(30, 15, 10, 0.8));
+            border: 2px solid rgba(255, 102, 0, 0.45);
+            color: var(--white);
+            padding: 24px 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 900;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+            transition: 0.5s;
+            transform: skewX(-25deg);
+        }
+
+        .card:hover::before { left: 140%; }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.08) rotateX(6deg);
+            border-color: var(--orange-light);
+            background: linear-gradient(145deg, var(--orange-primary), #cc4400);
+            box-shadow: 0 20px 35px rgba(255, 102, 0, 0.5), 0 0 20px rgba(255, 170, 51, 0.5);
+            color: #fff;
+        }
+
+        .card.visited {
+            opacity: 0.35;
+            background: rgba(15, 10, 8, 0.8);
+            border-color: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.3);
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .clue-row { display: flex; align-items: center; margin-bottom: 20px; gap: 18px; }
+
+        .pts-badge {
+            background: linear-gradient(135deg, var(--orange-primary), var(--orange-light));
+            color: var(--bg-color);
+            font-weight: 900;
+            font-size: 1.25rem;
+            width: 140px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 20px rgba(255,102,0,0.35);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .pts-badge:hover { 
+            filter: brightness(1.2); 
+            transform: scale(1.06) rotate(-2deg); 
+            box-shadow: 0 12px 25px rgba(255,102,0,0.5);
+        }
+
+        .clue-text-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 102, 0, 0.4);
+            border-radius: 16px;
+            min-height: 65px;
+            display: flex;
+            align-items: center;
+            padding: 14px 22px;
+            font-size: 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(20px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .clue-text-box.reveal { opacity: 1; visibility: visible; transform: translateX(0); background: rgba(255, 102, 0, 0.1); border-color: var(--orange-light); }
+
+        .answer-section { margin-top: 35px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+
+        .reveal-ans-btn {
+            background: transparent;
+            border: 2px solid var(--orange-light);
+            color: var(--orange-light);
+            padding: 12px 35px;
+            font-size: 1.25rem;
+            font-weight: 900;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .reveal-ans-btn:hover {
+            background: var(--orange-light);
+            color: var(--bg-color);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 153, 51, 0.6);
+        }
+
+        .actual-answer {
+            background: linear-gradient(135deg, var(--green), #1e7e34);
+            color: white;
+            width: 100%;
+            max-width: 600px;
+            padding: 18px;
+            text-align: center;
+            font-size: 1.9rem;
+            font-weight: 900;
+            border-radius: 16px;
+            display: none;
+            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.5), inset 0 2px 5px rgba(255,255,255,0.4);
+            animation: answerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes answerPop {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.08);
+            color: var(--white);
+            border: 2px solid rgba(255,255,255,0.25);
+            padding: 12px 30px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 30px;
+            align-self: center;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover { 
+            background: white; 
+            color: var(--bg-color); 
+            border-color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255,255,255,0.3);
+        }
+
+        .whistle-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            color: #fff;
+            border: 2px solid #fca5a5;
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(239,68,68,0.5);
+            transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .whistle-btn:hover {
+            transform: scale(1.12) rotate(-3deg);
+            box-shadow: 0 10px 30px rgba(239,68,68,0.8);
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            header h1 { font-size: 2.1rem; }
+            .card { padding: 18px 8px; font-size: 1.15rem; }
+            .main-container { padding: 22px; }
+            .pts-badge { width: 110px; height: 55px; font-size: 1rem; }
+            .thought-bubble { right: -130px; font-size: 0.9rem; padding: 8px 14px; }
+        }
+    </style>
+</head>
+<body>
+    <button class="whistle-btn" onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()">🚨 صفارة</button>
+
+    <!-- الخلفيات الفريدة -->
+    <div class="ambient-bg"></div>
+    <div class="cyber-grid"></div>
+    <div class="bg-characters-layer" id="bg-npcs"></div>
+
+    <!-- الشخصية التعبيرية العلوية -->
+    <div class="peeking-character" id="peeker">
+        <div class="char-body">
+            <div class="thought-bubble" id="thoughtText">ركز يلا! 😎</div>
+            <div class="eyes-container">
+                <div class="eye"><div class="pupil"></div></div>
+                <div class="eye"><div class="pupil"></div></div>
+            </div>
+            <div class="hand left"></div>
+            <div class="hand right"></div>
+        </div>
+    </div>
+
+    <header>
+        <h1>👤 جولة الشخصيات الجامعية 👤</h1>
+    </header>
+
+    <div class="main-container">
+        <div class="page active" id="page-grid">
+            <div class="grid" id="grid-questions"></div>
+            <button class="back-btn" onclick="window.location.href='index.html'">الخروج للقائمة الرئيسية 🏠</button>
+        </div>
+
+        <div class="page" id="page-question">
+            <div id="question-content"></div>
+            <button class="back-btn" onclick="showPage('grid')">العودة لوحة الأسئلة 🎴</button>
+        </div>
+    </div>
+
+    <script>
+        // مولد الشخصيات الكرتونية الخلفية
+        const bgNpcsContainer = document.getElementById('bg-npcs');
+        for (let i = 0; i < 4; i++) {
+            const npc = document.createElement('div');
+            npc.className = 'wandering-npc';
+            npc.style.top = `${Math.random() * 60}vh`;
+            npc.style.left = `${Math.random() * 80}vw`;
+            npc.style.animationDuration = `${30 + Math.random() * 15}s`;
+            npc.style.animationDelay = `-${Math.random() * 20}s`;
+            npc.innerHTML = `
+                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="30" r="22" opacity="0.8"/>
+                    <path d="M20 100 C20 65, 80 65, 80 100 Z" opacity="0.8"/>
+                </svg>
+            `;
+            bgNpcsContainer.appendChild(npc);
+        }
+
+        function attachTiltEffect(el) {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                el.style.transform = `translateY(-8px) scale(1.08) rotateX(${-y * 0.25}deg) rotateY(${x * 0.25}deg)`;
+            });
+            el.addEventListener('mouseleave', () => {
+                if (!el.classList.contains('visited')) {
+                    el.style.transform = 'translateY(0) scale(1) rotateX(0) rotateY(0)';
+                }
+            });
+        }
+
+        const allPhrases = [
+            "السلام عليكم! 👋", "ركز يلا! 🧐", "هتاخد ملحق! 📚😂", "شكلك ناسي الإجابة؟ 🤫",
+            "المخ شغّال ولا إيه؟ 🧠", "منين بيوجعك السؤال ده؟ 🤔", "حاسس إنك هتجيب في الصميم! 🎯",
+            "أنا شايفك وأنت بتغش 👀", "اتكل على الله وفكر كويس 💡", "السؤال ده شكله سهل.. أو عذاب! 😅",
+            "يا مسهل يا رب! 🤲", "بلاش جوجل.. أنا شايفك! 🕵️‍♂️", "سؤال للمحترفين فقط 🏆",
+            "عايزين إجابة نموذجية! 📝", "العداد بيعد! ⏳", "هبدك مش هينفع هنا 😂",
+            "لو معرفتش دي هتبقى فضيحة! 🤦‍♂️", "عاش يا بطل! 💪", "صعب؟ لا أنت اللي مش مذاكر! 😜"
+        ];
+
+        let availablePhrases = [...allPhrases];
+        function getRandomPhrase() {
+            if (availablePhrases.length === 0) availablePhrases = [...allPhrases];
+            const idx = Math.floor(Math.random() * availablePhrases.length);
+            return availablePhrases.splice(idx, 1)[0];
+        }
+
+        function playPopupSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = ['sine', 'triangle'][Math.floor(Math.random() * 2)];
+                const startFreq = 350 + Math.random() * 400;
+                osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(startFreq + 250, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch(e) {}
+        }
+
+        // الأسئلة الجامعية المتقدمة مع تدريج التلميحات (30 نقطة: صعب | 20 نقطة: متوسط | 10 نقاط: سهل وواضح)
+        const characters = [
+            { 
+                id: 1, title: "الشخصية رقم 1", ans: "ملكي صادق", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "ورد ذكري في رسالة العبرانيين كرمز فريد للمسيح لأني بلا أُم وبلا أب وبلا نسب.", 
+                p2: "التقيت بأبي الآباء إبراهيم بعد معركة الملوك وقدمت له خبزاً وخمراً وأخذت منه العشور.", 
+                p3: "أنا ملك ساليم وكاهن الله العلي المذكور في سفر التكوين والمزمور (على رتبة...). " 
+            },
+            { 
+                id: 2, title: "الشخصية رقم 2", ans: "بصلئيل بن أوري", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "أول إنسان ذُكر في الكتاب المقدس أنه امتلاء من روح الله بالحكمة والفهم لاختراع الصناعات الدقيقة.", 
+                p2: "أنا ابن أوري بن حور من سبط يهوذا، وتوليت الإشراف الهندسي المباشر.", 
+                p3: "الصانع الماهر الذي أبدع وصنع تابوت العهد وكل أواني ومذبح خيمة الاجتماع." 
+            },
+            { 
+                id: 3, title: "الشخصية رقم 3", ans: "أخنوخ", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "سابع آدم من المذكرين في الأنساب، وشهد الكتاب المقدس أنني سارعت في طريق البر ثلاث مئة سنة.", 
+                p2: "ذكر في سفر العبرانيين أنني نُقلت لكي لا أرى الموت ولم أوجد لأن الله أخذني.", 
+                p3: "الشخصية الوحيدة مع إيليا التي لم تذق الموت في العهد القديم، وأنا جد نوح." 
+            },
+            { 
+                id: 4, title: "الشخصية رقم 4", ans: "دبورة النبية", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كنتُ أجلس تحت نخلة تُعرف باسمي بين الرامة وبيت إيل ليصعد إليَّ بنو إسرائيل للقضاء.", 
+                p2: "زوجة لابيضوت، ونبيّة قادت القائد باراق للانتصار على جيش سيسرا الكنعاني.", 
+                p3: "المرأة الوحيدة التي شغلت منصب \"قاضٍ\" وحققت النصر العسكري الكبير المدون في سفر القضاة." 
+            },
+            { 
+                id: 5, title: "الشخصية رقم 5", ans: "جدعون (يروبعل)", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "دُمِّر مذبح البعل الخاص بأبي بأمر إلهي، فدعاني شعبي باسم ثانٍ يعني \"ليحارب البعل معه\".", 
+                p2: "اختبرت الرب بآية صوف الصوف، وهزمت جيش المديانيين بـ 300 رجل فقط.", 
+                p3: "القاضي الذي استخدم الجرات الفخارية والمشاحن والأبواق لإثارة الرعب وهزيمة المديانيين." 
+            },
+            { 
+                id: 6, title: "الشخصية رقم 6", ans: "ناثان النبي", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كنت النبي الذي نقل وعد الله العظيم لداود ببناء البيت الأبدي وتثبيت كرسيه.", 
+                p2: "جئت إلى داود الملك بقصة \"النعجة الفقيرة\" لأوبخه بحكمة شجاعة على خطيته.", 
+                p3: "النبي المستشار والمقرب لداود وسليمان، والذي أيد تتويج سليمان ملكاً." 
+            },
+            { 
+                id: 7, title: "الشخصية رقم 7", ans: "راعوث الموآبية", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "جئتُ من أرض موآب الوثنية، وتركت أهلي ووطني لكي أرتبط بشعب الله.", 
+                p2: "التقطت السنابل وراء الحصادين في حقول بوعز فنلتِ النعمة وصرت زوجة له.", 
+                p3: "الكنة التي قالت لحماتها \"شعبك شعبي وإلهك إلهي\"، ومذكورة في سلسلة أنساب السيد المسيح." 
+            },
+            { 
+                id: 8, title: "الشخصية رقم 8", ans: "أليشع النبي", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كنت أحرث بـ 12 فدان بقرة وأنا الثالث عشر عندما ألقى إيليا رداءه عليَّ.", 
+                p2: "طلبت مضاعفة روح إيليا، وشققت نهر الأردن، وشفيت نعمان السرياني.", 
+                p3: "النبي العظيم صاحب المعجزات المتعددة (شفاء المياه، تكثير الزيت، إقامة ابن الشونمية)." 
+            },
+            { 
+                id: 9, title: "الشخصية رقم 9", ans: "دانيال النبي", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "وُضعت في السبي البابلي وتغير اسمي إلى \"بلطشاصر\" تبركاً بإله الملك.", 
+                p2: "فسرت أحلام نبوخذنصر المعقدة (تمثال الممالك) والكتابة الغامضة على الجدار.", 
+                p3: "النبي الذي أُلقي في جُب الأسد ونجاه ملاك الرب، وصاحب السفر الرؤيوي الشهير." 
+            },
+            { 
+                id: 10, title: "الشخصية رقم 10", ans: "نحميا", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كنت أشغل منصباً خطيراً وحساساً للغاية في بلاط الإمبراطور الفارسي كـ \"ساقي للملك\".", 
+                p2: "استأذنت الملك أرتخشستا للسفر وبناء أسوار أورشليم وسط مؤامرات سنبالات وطوبيا.", 
+                p3: "القائد اليهودي الذي قاد إعادة بناء أسوار أورشليم في 52 يوماً وله سفر يحمل اسمه." 
+            },
+            { 
+                id: 11, title: "الشخصية رقم 11", ans: "أستير", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كان اسمي العبري \"هَدَسَّة\"، وتكفَّل بتربيتي ابن عمي مردخاي اليتيمة.", 
+                p2: "دخلت على الملك أحشوروش بلا دعوة معرّضة حياتي للخطر قائلة: \"إن هلكتُ فهلكتُ\".", 
+                p3: "الملكة الفارسية التي أنقذت شعبها اليهودي من بطش هامان، وباسمها سفر شهير." 
+            },
+            { 
+                id: 12, title: "الشخصية رقم 12", ans: "يوحنا المعمدان", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "شهد عني السيد المسيح أنني \"أعظم مواليد النساء\"، وولدت بمعجزة لأبوين شيخين.", 
+                p2: "عشت في البرية بملابس وبر الإبل وأكلت الجراد والعسل البري مبشراً بالتوبة.", 
+                p3: "السابق والصابغ الذي عمَّد السيد المسيح في نهر الأردن وقُطع رأسُه." 
+            },
+            { 
+                id: 13, title: "الشخصية رقم 13", ans: "لوقا الطبيب", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "استخدمت ضمير المتجمع \"نحن\" في سفر أعمال الرسل دلالة على مرافقاتي لبولس الرسول.", 
+                p2: "لُقِّبْتُ بـ \"الطبيب الحبيب\"، وأنا الكاتب الوحيد في العهد الجديد من أصل أممي (غير يهودي).", 
+                p3: "كاتب الإنجيل الذي يحمل اسمي وسفر أعمال الرسل، ويتميز بإنجيليته الإنسانية واهتمامه بالخطاة." 
+            },
+            { 
+                id: 14, title: "الشخصية رقم 14", ans: "برنابا", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "اسمي الحقيقي يوسف اللاوي، ولكن الرسل لقبوني بـ \"ابن الوعظ\" لسخائي.", 
+                p2: "بعت حقلاً لي ووضعت ثمنه تحت أرجل الرسل، وكنت سبباً في قبول بولس بينهم.", 
+                p3: "رفيق بولس في رحلته الأولى، والذي اختلف معه لاحقاً واختار مرقس وسافر إلى قبرص." 
+            },
+            { 
+                id: 15, title: "الشخصية رقم 15", ans: "ستيفانوس (إسطيفانوس)", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "ألقيتُ أعظم عظمه دفاعية وتاريخية مطولة لشرح تاريخ إسرائيل الخلاصي في سفر الأعمال.", 
+                p2: "كنت أول الشمامسة السبعة المختارين للخدمة، ومملوءاً إيماناً وقوة ونعمة.", 
+                p3: "أول شهيد مسيحي (رئيس الشمامسة) رُجم حتى الموت أمام عيني شاول الطرسوسي." 
+            },
+            { 
+                id: 16, title: "الشخصية رقم 16", ans: "بولس الرسول", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "درست الشريعة الدقيقة على قدمي غامليئيل المعلم الفريسي وكنت مضطداً شرساً للكنيسة.", 
+                p2: "أبرق حولي نور سماوي على طريق دمشق وأسقطني أرضاً معلناً دعوته لي.", 
+                p3: "رسول الأمم العظيم، كاتب غالبية رسائل العهد الجديد (13 رسالة)." 
+            },
+            { 
+                id: 17, title: "الشخصية رقم 17", ans: "بطرس الرسول", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "قال لي المسيح يوماً موبخاً: \"اذهب عني يا شيطان، أنت معثرة لي\".", 
+                p2: "مشيت على الماء مع يسوع ثم خفت وبدأت أغرق، وأنكرت السيد ثلاث مرات.", 
+                p3: "صخرة التلاميذ، الذي اعترف بلاهوت المسيح \"أنت هو ابن الله الحي\"، وخطيب يوم الخمسين." 
+            },
+            { 
+                id: 18, title: "الشخصية رقم 18", ans: "أشعياء النبي", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "تنبأتُ بتفاصيل آلام الصلب بدقة متناهية (الإصحاح 53) ومسَّ ملاك فمي بجمر ناري مطهر.", 
+                p2: "رأيت رؤيا العرش الإلهي والملائكة سرافيم تهتف \"قدوس قدوس قدوس\".", 
+                p3: "أعظم الأنبياء الكبار في العهد القديم، وصاحب السفر الملقب بـ \"إنجيل العهد القديم\"." 
+            },
+            { 
+                id: 19, title: "الشخصية رقم 19", ans: "نعمان السرياني", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كنت رئيس جيش ملك أرام، ورجلاً عظيماً ومحترماً، لكنني أُصبت بمرض البرص المستعصي.", 
+                p2: "ذهبت إلى نبي إسرائيل بهدايا ضخمة، فغضبت عندما أرسل لي رسولاً يأمرني بالغتسال في نهر حقير.", 
+                p3: "قائد الجيش الأرامي الذي اغتسل في نهر الأردن 7 مرات بأمر أليشع فطهّر." 
+            },
+            { 
+                id: 20, title: "الشخصية رقم 20", ans: "زكا العشار", badge1: 30, badge2: 20, badge3: 10, 
+                p1: "كنت رئيساً للعشارين في أريحا ومكروهاً من الشعب لتعاوني المالي مع الاحتلال الروماني.", 
+                p2: "نظرًا لقصر قامتي وزحام الجموع، صعدت فوق شجرة جميز لأتمكن من رؤية المسيح.", 
+                p3: "العشار القصير الذي استضاف يسوع في بيته وقال: \"هأنذا يا رب أُعطي نصف أموالي للمساكين\"." 
+            }
+        ];
+
+        function triggerPeekAnimation() {
+            const peeker = document.getElementById('peeker');
+            const thoughtText = document.getElementById('thoughtText');
+            thoughtText.innerText = getRandomPhrase();
+            playPopupSound();
+            peeker.classList.add('peek');
+            setTimeout(() => { peeker.classList.remove('peek'); }, 4000);
+        }
+
+        function renderGrid() {
+            const gridContainer = document.getElementById('grid-questions');
+            gridContainer.innerHTML = '';
+            characters.forEach((char, index) => {
+                const card = document.createElement('div');
+                card.className = `card ${localStorage.getItem('char_visited_' + char.id) ? 'visited' : ''}`;
+                card.innerText = `سؤال ${index + 1}`;
+                card.onclick = () => openQuestion(char.id);
+                attachTiltEffect(card);
+                gridContainer.appendChild(card);
+            });
+        }
+
+        function openQuestion(id) {
+            triggerPeekAnimation();
+            localStorage.setItem('char_visited_' + id, 'true');
+            const char = characters.find(c => c.id === id);
+            const content = document.getElementById('question-content');
+            content.innerHTML = `
+                <div class="slide-title" style="color:var(--orange-light); font-size:1.85rem; margin-bottom:22px; font-weight:900;">${char.title}</div>
+                <div class="clue-row">
+                    <div class="pts-badge" onclick="revealClue(this)">${char.badge1} نقطة</div>
+                    <div class="clue-text-box">${char.p1}</div>
+                </div>
+                <div class="clue-row">
+                    <div class="pts-badge" onclick="revealClue(this)">${char.badge2} نقطة</div>
+                    <div class="clue-text-box">${char.p2}</div>
+                </div>
+                <div class="clue-row">
+                    <div class="pts-badge" onclick="revealClue(this)">${char.badge3} نقطة</div>
+                    <div class="clue-text-box">${char.p3}</div>
+                </div>
+                <div class="answer-section">
+                    <button class="reveal-ans-btn" onclick="revealAnswer(this)">كشف اسم الشخصية الكتابية 👁️</button>
+                    <div class="actual-answer">${char.ans}</div>
+                </div>
+            `;
+            showPage('question');
+        }
+
+        function revealClue(badgeElement) {
+            playPopupSound();
+            const textBox = badgeElement.nextElementSibling;
+            textBox.classList.add('reveal');
+        }
+
+        function revealAnswer(btn) {
+            playPopupSound();
+            const ansDiv = btn.nextElementSibling;
+            ansDiv.style.display = 'block';
+            btn.style.display = 'none';
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            if (pageName === 'grid') {
+                document.getElementById('page-grid').classList.add('active');
+                renderGrid();
+            } else if (pageName === 'question') {
+                document.getElementById('page-question').classList.add('active');
+            }
+        }
+
+        window.onload = renderGrid;
+    </script>
+</body>
+</html>

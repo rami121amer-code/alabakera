@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>من القائل؟ | مسابقة العباقرة Ultra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-sky: #0284c7;
+            --bg-sky-dark: #0369a1;
+            --panel-card: rgba(15, 23, 42, 0.72);
+            --panel-border: rgba(56, 189, 248, 0.35);
+            --text-white: #ffffff;
+            --accent-gold: #facc15;
+            --accent-glow: rgba(250, 204, 21, 0.5);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --visited: rgba(100, 116, 139, 0.5);
+            --cyber-cyan: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #030712;
+            color: var(--text-white);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+
+        /* خلفية تفاعلية فائقة التعقيد باستخدام Canvas */
+        #quantum-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* هالة إضاءة محيطية نابضة */
+        .ambient-glow-orb {
+            position: fixed;
+            width: 550px;
+            height: 550px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.28) 0%, rgba(56, 189, 248, 0.1) 50%, transparent 75%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            filter: blur(50px);
+            animation: orbPulse 10s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes orbPulse {
+            0% { transform: translate(-55%, -45%) scale(0.95); opacity: 0.5; }
+            100% { transform: translate(-45%, -55%) scale(1.25); opacity: 0.9; }
+        }
+
+        /* زر الصفارة التفاعلي الخارق */
+        .horn-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6), inset 0 2px 5px rgba(255,255,255,0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+        .horn-btn:hover {
+            transform: scale(1.12) rotate(-3deg);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.9);
+        }
+        .horn-btn:active { transform: scale(0.95); }
+
+        /* الاختيار / الشبكة الرئيسية */
+        .selection-screen {
+            width: 100%;
+            max-width: 920px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px 30px;
+            border-radius: 32px;
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.15);
+            animation: fadeInDown 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .selection-screen h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #fff 30%, var(--cyber-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 25px;
+            transform-style: preserve-3d;
+        }
+
+        .grid-btn {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            padding: 22px 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.25), transparent);
+            transition: 0.5s;
+        }
+        .grid-btn:hover::before { left: 100%; }
+
+        .grid-btn:hover {
+            background: linear-gradient(135deg, var(--cyber-cyan), #0284c7);
+            color: #030712;
+            transform: translateY(-8px) scale(1.06) translateZ(15px);
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.5);
+            border-color: #fff;
+        }
+
+        .grid-btn.visited {
+            background: var(--visited);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #cbd5e1;
+        }
+
+        .grid-btn.solved {
+            background: rgba(34, 197, 94, 0.25);
+            border-color: var(--success);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+
+        /* واجهة السؤال 3D Glass Card */
+        .game-wrapper {
+            display: none;
+            width: 100%;
+            max-width: 780px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px 35px;
+            border-radius: 32px;
+            border: 2px solid var(--panel-border);
+            text-align: center;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255,255,255,0.2);
+            animation: zoomBounceIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .quote-box {
+            font-size: 2.1rem;
+            font-weight: 900;
+            margin: 20px 0 35px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            color: #38bdf8;
+            border-radius: 24px;
+            line-height: 1.7;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.6), 0 10px 30px rgba(0,0,0,0.5);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 520px;
+            margin: 0 auto 25px auto;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 16px 22px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            background: rgba(30, 41, 59, 0.7);
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+        }
+
+        .input-box::placeholder { color: #64748b; }
+
+        .input-box:focus {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 20px var(--accent-glow), inset 0 2px 5px rgba(0,0,0,0.4);
+            transform: scale(1.02);
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            padding: 14px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-size: 1.15rem;
+            font-weight: 900;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold), #d97706) !important;
+            color: #030712 !important;
+            border-color: var(--accent-gold) !important;
+            box-shadow: 0 6px 20px var(--accent-glow) !important;
+        }
+        .btn-gold:hover {
+            box-shadow: 0 10px 30px var(--accent-glow) !important;
+            background: linear-gradient(135deg, #fde047, var(--accent-gold)) !important;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #22c55e, #15803d) !important;
+            border-color: #22c55e !important;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1) !important;
+            color: #cbd5e1 !important;
+        }
+
+        #result {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            min-height: 40px;
+            animation: popUpResult 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes zoomBounceIn {
+            from { opacity: 0; transform: scale(0.65) translateY(30px) rotateX(15deg); }
+            to { opacity: 1; transform: scale(1) translateY(0) rotateX(0deg); }
+        }
+        @keyframes popUpResult {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .quote-box { font-size: 1.5rem; padding: 20px; }
+            .selection-screen h1 { font-size: 2rem; }
+            .questions-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية تفاعلية بـ Canvas (جزيئات كمومية متحركة ومجال شبكي) -->
+    <canvas id="quantum-bg"></canvas>
+    <div class="ambient-glow-orb"></div>
+
+    <button onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()" class="horn-btn">🚨 صفارة</button>
+
+    <div id="selection-screen" class="selection-screen">
+        <h1>👤 من القائل؟ | تحدي العباقرة جامعات</h1>
+        <div class="questions-grid" id="grid"></div>
+        <br><br>
+        <button class="control-btn btn-back" onclick="window.location.href='index.html'">العودة للقائمة الرئيسية 🏠</button>
+        <button class="control-btn" style="background:rgba(239,68,68,0.2); border-color:rgba(239,68,68,0.4); color:#f87171;" onclick="resetProgress()">تصفير النقاط 🔄</button>
+    </div>
+
+    <div id="game-wrapper" class="game-wrapper">
+        <div id="quote-display" class="quote-box"></div>
+        <div class="input-group">
+            <input type="text" id="speaker-input" class="input-box" placeholder="من القائل؟">
+            <input type="text" id="target-input" class="input-box" placeholder="لمن قيلت؟">
+        </div>
+        <div class="controls-row">
+            <button class="control-btn btn-check" onclick="checkAnswer()">تحقق ✅</button>
+            <button class="control-btn btn-gold" onclick="showCorrect()">إظهار الحل 💡</button>
+            <button class="control-btn btn-back" onclick="backToGrid()">العودة للشبكة 🔙</button>
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // --- محرك الخلفية التفاعلية الفائق (Quantum-Cyber Particle Network) ---
+        const canvas = document.getElementById('quantum-bg');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let mouse = { x: -1000, y: -1000, active: false };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+        });
+        window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.z = Math.random() * 2 + 0.5;
+                this.vx = (Math.random() - 0.5) * 0.9 * this.z;
+                this.vy = (Math.random() - 0.5) * 0.9 * this.z;
+                this.size = Math.random() * 2.2 * this.z;
+                this.alpha = Math.random() * 0.6 + 0.2;
+                this.color = Math.random() > 0.4 ? '#38bdf8' : '#facc15';
+                this.angle = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.angle += 0.02;
+                this.x += this.vx + Math.cos(this.angle) * 0.25;
+                this.y += this.vy + Math.sin(this.angle) * 0.25;
+
+                if (mouse.active) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 160) {
+                        let force = (160 - dist) / 160;
+                        this.x -= (dx / dist) * force * 3;
+                        this.y -= (dy / dist) * force * 3;
+                    }
+                }
+
+                if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha * (0.6 + 0.4 * Math.sin(this.angle));
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+        function animateCanvas() {
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.28)';
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 115) {
+                        ctx.save();
+                        ctx.globalAlpha = (1 - dist / 115) * 0.22;
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        function attachTiltEffect(el) {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width/2;
+                const y = e.clientY - rect.top - rect.height/2;
+                el.style.transform = `translateY(-8px) scale(1.06) rotateX(${-y*0.18}deg) rotateY(${x*0.18}deg) translateZ(15px)`;
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = '';
+            });
+        }
+
+        // --- أسئلة جامعة متقدمة وصعبة (من القائل ولمن قيلت) ---
+        const questions = [
+            { q: "أحسب كل شيء خسارة من أجل فضل معرفة المسيح يسوع ربي", s: "بولس الرسول", t: "أهل فيلبي" },
+            { q: "من أحبني يحفظ كلامي، ويحبه أبي وإليه نأتي وعندما نصنع منزلاً", s: "السيد المسيح", t: "تلاميذه" },
+            { q: "إن كان الله معنا فمن علينا؟", s: "بولس الرسول", t: "أهل رومية" },
+            { q: "طوبى للذي لا يعثر فيّ", s: "السيد المسيح", t: "رسل يوحنا المعمدان" },
+            { q: "أنا هو القيامة والحياة، من آمن بي ولو مات فسيحيا", s: "السيد المسيح", t: "مرثا" },
+            { q: "يا رب، إلى من نذهب؟ كلام الحياة الأبدية عندك", s: "سمعان بطرس", t: "السيد المسيح" },
+            { q: "أنا هو الطريق والحق والحياة. ليس أحد يأتي إلى الآب إلا بي", s: "السيد المسيح", t: "تلاميذه" },
+            { q: "احفظ الوديعة معرضاً عن الدنايا الباطلة ومخالفات العلم الكاذب الاسم", s: "بولس الرسول", t: "تيموثاوس" },
+            { q: "أرنم بالروح وأرنم بالذهن أيضاً", s: "بولس الرسول", t: "أهل كورنثوس" },
+            { q: "الآن يا سيد تطلق عبدك حسب كلامك بسلام، لأن عيني قد أبصرتا خلاصك", s: "سمعان الشيخ", t: "العذراء مريم" },
+            { q: "تعالوا إليّ يا جميع المتعَبين والمثقلي الأحمال، وأنا أريحكم", s: "السيد المسيح", t: "الجموع" },
+            { q: "أستطيع كل شيء في المسيح الذي يقوينى", s: "بولس الرسول", t: "أهل فيلبي" },
+            { q: "يا معلم، أين تمكث؟ فقال لهما: تعالوا وانظروا", s: "أندراوس وتلميذ آخر", t: "السيد المسيح" },
+            { q: "يا رب، لو كنت هنا لم يموت أخي", s: "مرثا", t: "السيد المسيح" },
+            { q: "يا أبتاه، أخطأت إلى السماء وقدامك ولست مستحقاً بعد أن أدعى لك ابناً", s: "الابن الضال", t: "أبوه" },
+            { q: "أنا قد علمت أن وليي حي والآخر على الأرض يقوم", s: "أيوب البار", t: "أصحابه" },
+            { q: "أنت هو المسيح ابن الله الحي", s: "سمعان بطرس", t: "السيد المسيح" },
+            { q: "متى رأيناك جائعاً فأطعمناك، أو عطشاناً فسقيناك؟", s: "الأبرار", t: "الملك" },
+            { q: "أعلم أنك تستطيع كل شيء، ولا يعسر عليك أمر", s: "أيوب البار", t: "الرب" },
+            { q: "أقول لكم إنه هكذا يكون فرح في السماء بخاطئ واحد يتوب...", s: "السيد المسيح", t: "الفريسيون والكتبة" }
+        ];
+
+        let current = 0;
+
+        function normalizeText(text) {
+            return text.replace(/أ|إ|آ/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+        }
+
+        function initGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            questions.forEach((q, i) => {
+                const btn = document.createElement('button');
+                let status = "";
+                if (localStorage.getItem('qb_solved_'+i)) status = "solved";
+                else if (localStorage.getItem('qb_visited_'+i)) status = "visited";
+                
+                btn.className = 'grid-btn ' + status;
+                btn.innerText = `سؤال ${i+1}`;
+                attachTiltEffect(btn);
+                btn.onclick = () => openQ(i);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openQ(i) {
+            current = i;
+            localStorage.setItem('qb_visited_'+i, 'true');
+            document.getElementById('selection-screen').style.display = 'none';
+            document.getElementById('game-wrapper').style.display = 'block';
+            document.getElementById('quote-display').innerText = `"${questions[i].q}"`;
+            document.getElementById('speaker-input').value = "";
+            document.getElementById('target-input').value = "";
+            document.getElementById('result').innerText = "";
+            document.getElementById('speaker-input').focus();
+        }
+
+        function backToGrid() {
+            document.getElementById('selection-screen').style.display = 'block';
+            document.getElementById('game-wrapper').style.display = 'none';
+            initGrid();
+        }
+
+        function checkAnswer() {
+            const sInput = normalizeText(document.getElementById('speaker-input').value);
+            const tInput = normalizeText(document.getElementById('target-input').value);
+            const sTarget = normalizeText(questions[current].s);
+            const tTarget = normalizeText(questions[current].t);
+
+            const resDiv = document.getElementById('result');
+            if(sInput.includes(sTarget) || sTarget.includes(sInput)) {
+                if (tInput.includes(tTarget) || tTarget.includes(tInput) || (tInput === "" && tTarget === "")) {
+                    resDiv.innerHTML = "إجابة صحيحة مبهرة! 🎉";
+                    resDiv.style.color = "#4ade80";
+                    localStorage.setItem('qb_solved_'+current, 'true');
+                    return;
+                }
+            }
+            resDiv.innerHTML = "إجابة غير دقيقة! حاول مرة أخرى ❌";
+            resDiv.style.color = "#f87171";
+        }
+
+        function showCorrect() {
+            const resDiv = document.getElementById('result');
+            resDiv.innerHTML = `القائل: <span style="color:#38bdf8">${questions[current].s}</span> | لـ: <span style="color:#facc15">${questions[current].t}</span>`;
+            resDiv.style.color = "var(--text-white)";
+        }
+
+        function resetProgress() {
+            if (confirm("هل تريد تصفير جميع إنجازات المسابقة؟")) {
+                questions.forEach((_, i) => {
+                    localStorage.removeItem('qb_solved_'+i);
+                    localStorage.removeItem('qb_visited_'+i);
+                });
+                initGrid();
+            }
+        }
+
+        window.onload = initGrid;
+
+        document.getElementById('speaker-input').addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') document.getElementById('target-input').focus();
+        });
+        document.getElementById('target-input').addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') checkAnswer();
+        });
+    </script>
+</body>
+</html>

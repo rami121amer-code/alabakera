@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كارت الأسئلة الخفيفة | أوديسة الفضاء والتفكير الخارق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.4) 0%, rgba(11, 15, 25, 0.95) 100%);
+        }
+
+        .space-grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        .glowing-moon {
+            position: fixed;
+            top: 40px;
+            left: 50px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fffbeb, #cbd5e1 60%, #475569 100%);
+            box-shadow: 0 0 50px rgba(254, 243, 199, 0.6), inset -10px -10px 25px rgba(0,0,0,0.5);
+            z-index: 1;
+            animation: moonFloat 8s ease-in-out infinite alternate;
+        }
+        @keyframes moonFloat {
+            0% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 30px rgba(254,243,199,0.4)); }
+            100% { transform: translateY(-15px) scale(1.04); filter: drop-shadow(0 0 60px rgba(254,243,199,0.8)); }
+        }
+
+        .orbit-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .orbit-item {
+            position: absolute;
+            font-size: 2rem;
+            animation: orbitFloat linear infinite;
+            opacity: 0.35;
+        }
+        @keyframes orbitFloat {
+            0% { transform: translate(0, 110vh) rotate(0deg) scale(0.8); opacity: 0; }
+            15% { opacity: 0.5; }
+            85% { opacity: 0.5; }
+            100% { transform: translate(calc(100vw - 200px), -20vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        .game-card {
+            background: rgba(30, 41, 59, 0.82);
+            backdrop-filter: blur(16px);
+            width: 90%;
+            max-width: 680px;
+            padding: 35px;
+            border-radius: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.2);
+            text-align: center;
+            position: relative;
+            z-index: 5;
+            border: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 12;
+        }
+
+        .back-btn:hover { background: rgba(56, 189, 248, 0.2); transform: translateY(-2px); box-shadow: 0 0 15px rgba(56,189,248,0.5); }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .timer-box, .score-box, .team-box {
+            background: rgba(15, 23, 42, 0.8);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 10px 18px;
+            border-radius: 18px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timer-box { font-size: 1.15rem; color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+
+        .question-box {
+            background: rgba(15, 23, 42, 0.65);
+            min-height: 150px;
+            padding: 24px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        .actions, .mobile-link-section {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover { background: #38bdf8; color: #0b0f19; transform: translateY(-3px) scale(1.02); box-shadow: 0 0 25px rgba(56,189,248,0.7); }
+
+        .btn-mobile {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #0b0f19;
+            border: none;
+        }
+        .btn-mobile:hover { background: #7dd3fc; }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            gap: 10px;
+        }
+
+        .feedback {
+            font-size: 1.1rem;
+            font-weight: bold;
+            height: 26px;
+            margin-bottom: 8px;
+        }
+
+        .correct { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        .incorrect { color: #f43f5e; text-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
+
+        .live-mobile-results {
+            margin-top: 15px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px dashed rgba(56, 189, 248, 0.4);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: right;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .link-output-box {
+            display: none;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            align-items: center;
+            gap: 8px;
+            direction: ltr;
+        }
+        .link-output-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #38bdf8;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .start-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            padding: 25px;
+            border: 2px solid rgba(56, 189, 248, 0.5);
+        }
+
+        .start-overlay h1 { color: #38bdf8; margin-bottom: 15px; text-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
+        .start-overlay p { color: #cbd5e1; margin-bottom: 25px; line-height: 1.6; text-align: center; }
+        .team-select { display: flex; gap: 15px; width: 100%; max-width: 380px; }
+
+        .horn-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.5);
+            transition: 0.3s;
+        }
+        .horn-btn:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(239,68,68,0.8); }
+
+        @media(max-width: 800px) {
+            .glowing-moon { width: 70px; height: 70px; top: 15px; left: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <button class="horn-btn" onclick="new Audio('https://www.myinstants.com/media/sounds/air-horn-club-sample_1.mp3').play()">🚨 صفارة</button>
+
+    <div class="space-grid-bg"></div>
+    <div class="glowing-moon"></div>
+    <div class="orbit-elements" id="orbitLayer"></div>
+
+    <div class="game-card">
+        <a href="index.html" class="back-btn">🔙 القائمة الرئيسية</a>
+
+        <div class="start-overlay" id="startScreen">
+            <h1>كارت التحدي الفضائي ⏱️</h1>
+            <p>لدى كل لاعب <b>90 ثانية (دقيقة ونص)</b> للإجابة وسط مدارات الفضاء والذكاء!<br>اختر الفريق لبدء جولة الـ 50 سؤال الخاصة به أو توليد لينك الموبايل.</p>
+            <div class="team-select">
+                <button class="btn" onclick="selectTeam(1)">الفريق الأول 🔵</button>
+                <button class="btn" onclick="selectTeam(2)">الفريق الثاني 🔴</button>
+            </div>
+        </div>
+
+        <div class="mobile-link-section">
+            <button class="btn btn-mobile" onclick="generateAndOpenMobile(1)">🔗 توليد لينك فريق 1 ونسخه</button>
+            <button class="btn btn-mobile" onclick="generateAndOpenMobile(2)">🔗 توليد لينك فريق 2 ونسخه</button>
+        </div>
+
+        <div class="link-output-box" id="linkOutputContainer">
+            <input type="text" id="generatedLinkInput" readonly>
+            <button class="btn" style="min-width:auto; padding:6px 12px;" onclick="copyLink()">نسخ 📋</button>
+        </div>
+
+        <div class="header-info">
+            <div class="team-box" id="teamLabel">الفريق: -</div>
+            <div class="timer-box">⏱️ <span id="timer">90</span>ث</div>
+            <div class="score-box">النقاط: <span id="score">0</span></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-text" id="questionText">جاري تحميل السؤال الفضائي...</div>
+        </div>
+
+        <div class="feedback" id="feedbackText"></div>
+
+        <div class="actions">
+            <button class="btn" onclick="checkAnswer(true)">صح ✔️</button>
+            <button class="btn" onclick="checkAnswer(false)">غلط ❌</button>
+        </div>
+
+        <div class="navigation">
+            <button class="btn" onclick="playerFailed()">غلطت؟ بدل اللاعب 🔄</button>
+            <button class="btn" onclick="nextQuestion()">السؤال التالي ➡️</button>
+        </div>
+
+        <div class="live-mobile-results" id="liveScoreBoard">
+            <b>📊 متابعة نتائج الموبايل اللحظية:</b>
+            <div id="mobileScoreFeed">لا توجد نتائج مستلمة بعد...</div>
+        </div>
+    </div>
+
+    <script>
+        const spaceElements = ['🤔', '💡', '🗺️', '🔢', '🌌', '🚀', '🧠', '🌐', '➕', '∑'];
+        const orbitLayer = document.getElementById('orbitLayer');
+        for(let i=0; i<15; i++) {
+            const el = document.createElement('div');
+            el.className = 'orbit-item';
+            el.innerText = spaceElements[Math.floor(Math.random() * spaceElements.length)];
+            el.style.left = `${Math.random() * 80}%`;
+            el.style.animationDuration = `${14 + Math.random() * 15}s`;
+            el.style.animationDelay = `-${Math.random() * 15}s`;
+            el.style.fontSize = `${1.5 + Math.random() * 1.8}rem`;
+            orbitLayer.appendChild(el);
+        }
+
+        const gameChannel = new BroadcastChannel('alabakera_challenge_channel');
+
+        const team1Questions = [
+            { text: "برج إيفل بيطول في الصيف بسبب حرارة الشمس؟", ans: true },
+            { text: "كان فيه تقنيات ذكاء اصطناعي مستخدمة قبل سنة 2020؟", ans: true },
+            { text: "السمك الأبلم بيموت لو عام لورا؟", ans: false },
+            { text: "الكتشاب كان بيتَباع زمان كدواء في القرن الـ 19؟", ans: true },
+            { text: "الموز يعتبر من الأعشاب مش من الأشجار؟", ans: true },
+            { text: "العسل النحل هو الطعام الوحيد الذي لا يفسد أبداً؟", ans: true },
+            { text: "قلب الإربيان (الجمبري) موجود في رأسه؟", ans: true },
+            { text: "النعام بيدفن رأسه في التراب لما بيخاف؟", ans: false },
+            { text: "الفراولة مش فاكهة حقيقية علمياً، لكن الموز فاكهة؟", ans: true },
+            { text: "القرش بيجي له تسوس في أسنانه عادي؟", ans: false },
+            { text: "فرن المايكروويف اكتشفوه بالصدفة؟", ans: true },
+            { text: "السلاحف بتتأثر لو لمست صدفتها لأنها بتحس بيها؟", ans: true },
+            { text: "الناقة بتفرز لبن لونه وردي؟", ans: false },
+            { text: "القطط عندها حوالي 32 عضلة في كل أذن؟", ans: true },
+            { text: "أول إيميل اتدز في التاريخ كان سنة 1971؟", ans: true },
+            { text: "الخفاش هو الثديي الوحيد الذي يستطيع الطيران؟", ans: true },
+            { text: "حجر الرخام أصله كان حجر جيري؟", ans: true },
+            { text: "الناموسة ليها 47 سن؟", ans: true },
+            { text: "نابليون بونابرت كان قصير جداً مقارنة بأهل عصره؟", ans: false },
+            { text: "العكبوت يعتبر من الحشرات علمياً؟", ans: false },
+            { text: "أطول مباراة شطرنج في التاريخ استمرت 20 ساعة؟", ans: true },
+            { text: "الأخطبوط عنده 3 قلوب ودمه لونه أزرق؟", ans: true },
+            { text: "فيه مطر من الألماس بيمطر على كوكب زحل؟", ans: true },
+            { text: "الباندا بتقضي أكتر من 12 ساعة في اليوم بتاكل؟", ans: true },
+            { text: "التفاح بيساعد على الصحيان الصبح أكتر من القهوة؟", ans: true },
+            { text: "الانسان يقدر يعطس وعينيه مفتوحة من غير خطر؟", ans: false },
+            { text: "الطيور بتعرف طريقها باستخدام المجال المغناطيسي للأرض؟", ans: true },
+            { text: "الدولفين بينام بعين واحدة مفتوحة وعين مقفولة؟", ans: true },
+            { text: "الماء الساخن بيتجمد أسرع من الماء البارد أحياناً؟", ans: true },
+            { text: "حاسة التذوق عند الفراشات موجودة في رجليها؟", ans: true },
+            { text: "كان فيه ألعاب أولمبية زمان للفنون والأدب مش للرياضة بس؟", ans: true },
+            { text: "القمر بيدور حول نفسه بنفس سرعة دورانه حول الأرض؟", ans: true },
+            { text: "الزرافة مالهاش أحبال صوتية خالص؟", ans: true },
+            { text: "الدم الأبيض هو الدم الطبيعي للحشرات؟", ans: true },
+            { text: "أول كمبيوتر في العالم كان بحجم غرفة كاملة؟", ans: true },
+            { text: "الجزر بيكوي النظر دي حقيقة علمية مثبتة مؤكدة؟", ans: false },
+            { text: "التمساح يقدر يخرج لسانه بره بقه؟", ans: false },
+            { text: "الفرعون توت عنخ آمون مات وهو عنده 19 سنة؟", ans: true },
+            { text: "القردة بتقدر تتعلم لغة الإشارة وتتواصل مع البشر؟", ans: true },
+            { text: "البقرة تقدر تطلع السلم بس مابتقدرش تنزله؟", ans: true },
+            { text: "الزجاج المكسور بيستغرق ملايين السنين ليتحلل؟", ans: true },
+            { text: "صوت البطة لا يصدى (لا صدى له)؟", ans: false },
+            { text: "السرطان البحري عنده 5 أزواج من الأرجل؟", ans: true },
+            { text: "المشتري أكبر كوكب في المجموعة الشمسية؟", ans: true },
+            { text: "الضوء يأخذ حوالي 8 دقائق ليصعد من الشمس للأرض؟", ans: true },
+            { text: "النمل لا ينام أبداً طوال حياته؟", ans: false },
+            { text: "القلب البشري يضخ دم كافٍ لملء شاحنة يومياً؟", ans: false },
+            { text: "الكلاب تفرز العرق من أقدامها فقط؟", ans: true },
+            { text: "الجبن الأزرق يحتوي على فطريات صالحة للأكل؟", ans: true },
+            { text: "اللغة العربية تكتب من اليمين إلى اليسار دائماً؟", ans: true }
+        ];
+
+        const team2Questions = [
+            { text: "عدد النجوم في الكون أكتر من حبوب الرمل على الأرض؟", ans: true },
+            { text: "الفيل هو الحيوان الوحيد الذي لا يستطيع القفز؟", ans: true },
+            { text: "أوتار العود أصلها كان بيتصنوع من أمعاء الحيوانات؟", ans: true },
+            { text: "البلاستيك بياخد 10 سنين بس عشان يتحلل؟", ans: false },
+            { text: "أوراق الشجر بتغير لونها في الخريف بسبب نقص صبغة الكلوروفيل؟", ans: true },
+            { text: "شركة نينتندو اتأسست سنة 1889 كشركة أوراق لعب؟", ans: true },
+            { text: "الولايات المتحدة هي أكبر دولة من حيث المساحة؟", ans: false },
+            { text: "الصوت بيمشي في المية أسرع من الهواء؟", ans: true },
+            { text: "الكانغرو يقدر يمشي لورا بمهارة؟", ans: false },
+            { text: "الذهب العيار 24 يعتبر معدن لين وسهل التشكيل بالإيد؟", ans: true },
+            { text: "أول مكالمة بموبايل المحمول كانت في التسعينات؟", ans: false },
+            { text: "الحوت الأزرق لسانه لوحده يوزن وزن فيل كامل؟", ans: true },
+            { text: "سلسلة جبال الهيمالايا بتكبر وتطول كل سنة بضعة مليمترات؟", ans: true },
+            { text: "الكلاب بتشوف العالم بالأبيض والأسود بس؟", ans: false },
+            { text: "عين النعامة أكبر من دماغها؟", ans: true },
+            { text: "ساعة بيغ بن مش اسم البرج نفسه، دا اسم الجرس اللي جوه؟", ans: true },
+            { text: "اليابان تتكون من أكتر من 6000 جزيرة؟", ans: true },
+            { text: "الصحراء الكبرى كانت أرض خضراء ومطيرة زمان؟", ans: true },
+            { text: "الفول السوداني يعتبر من المكسرات علمياً؟", ans: false },
+            { text: "الولاعة اتخترعت قبل الكبريت؟", ans: true },
+            { text: "الصرصار يقدر يعيش أسبوع من غير رأسه؟", ans: true },
+            { text: "قرنية العين هي العضو الوحيد الذي لا يصل إليه الدم؟", ans: true },
+            { text: "الجلد هو أكبر عضو في جسم الإنسان؟", ans: true },
+            { text: "روبوتات الدردشة كانت موجودة في الستينات بس بذكاء بسيط؟", ans: true },
+            { text: "الموناليزا مالهاش حواجب؟", ans: true },
+            { text: "أصل لعبة الشطرنج يرجع لإسبانيا؟", ans: false },
+            { text: "حجم عينك بيفضل ثابت تقريباً من يوم ولادتك؟", ans: true },
+            { text: "السمك الصغير يقدر ينام وعينيه مقفولة؟", ans: false },
+            { text: "كلمة 'أفندم' أصلها كلمة تركية؟", ans: true },
+            { text: "أطول نهر في العالم هو نهر النيل؟", ans: true },
+            { text: "البطاطس كان أصلها من قارة أوروبا؟", ans: false },
+            { text: "لعبة السلم والثعبان اتعملت أصلاً في الهند لتعليم الأخلاق؟", ans: true },
+            { text: "جسم الإنسان فيه كربون يكفي لصنع 900 قلم رصاص؟", ans: true },
+            { text: "أول سيارة تعمل بالبنزين اخترعها كارل بنز؟", ans: true },
+            { text: "سيدنا نوح عليه السلام عاش أكتر من 950 سنة؟", ans: true },
+            { text: "عدد ساعات اليوم على كوكب الزهرة أطول من سنته؟", ans: true },
+            { text: "القطط بتستطعم الحلاوة والسكر عادي زينا؟", ans: false },
+            { text: "الطيور الطنّانة تقدر تطير لورا؟", ans: true },
+            { text: "حلقات زحل مصنوعة في معظمها من الثلج والصخور؟", ans: true },
+            { text: "الذكاء الاصطناعي يقدر يغلب الإنسان في لعبة الشطرنج من التسعينات؟", ans: true },
+            { text: "زهرة اللوتس تنمو في المياه العكرة؟", ans: true },
+            { text: "البرق يسخن الهواء حوله لدرجة أعلى من سطح الشمس؟", ans: true },
+            { text: "المياه تغطي حوالي 71% من مساحة كوكب الأرض؟", ans: true },
+            { text: "المخ البشري يستهلك حوالي 20% من طاقة الجسم؟", ans: true },
+            { text: "الجزيرة الخضراء اسم حقيقي لموقع تاريخي؟", ans: true },
+            { text: "الحبار العملاق لديه أكبر عين في مملكة الحيوان؟", ans: true },
+            { text: "الجليد الجاف هو ثاني أكسيد الكربون المتجمد؟", ans: true },
+            { text: "الأذن البشرية تسمع ترددات تبدأ من 20 إلى 20000 هرتز؟", ans: true },
+            { text: "الحديد يتمدد عندما يبرد؟", ans: false },
+            { text: "الشمس تعتبر نجماً متوسط الحجم؟", ans: true }
+        ];
+
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let timeLeft = 90; // 90 ثانية (دقيقة ونص)
+        let timerInterval;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function playAlarmSound() {
+            try {
+                new Audio('https://www.myinstants.com/media/sounds/alarm-clock-01.mp3').play();
+            } catch (e) {}
+        }
+
+        function selectTeam(teamNumber) {
+            activeQuestions = teamNumber === 1 ? [...team1Questions] : [...team2Questions];
+            document.getElementById('teamLabel').innerText = teamNumber === 1 ? "الفريق الأول 🔵" : "الفريق الثاني 🔴";
+            shuffle(activeQuestions);
+            currentIndex = 0;
+            score = 0;
+            document.getElementById('score').innerText = score;
+            document.getElementById('startScreen').style.display = 'none';
+            showQuestion();
+            resetTimer();
+        }
+
+        function generateAndOpenMobile(teamNum) {
+            const teamName = teamNum === 1 ? "الفريق الأول" : "الفريق الثاني";
+            const qPool = teamNum === 1 ? team1Questions : team2Questions;
+            
+            const currentPath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+            const mobileUrl = `${currentPath}tablet.html?team=${encodeURIComponent(teamName)}`;
+            
+            const container = document.getElementById('linkOutputContainer');
+            const input = document.getElementById('generatedLinkInput');
+            input.value = mobileUrl;
+            container.style.display = 'flex';
+            
+            input.select();
+            document.execCommand('copy');
+
+            setTimeout(() => {
+                gameChannel.postMessage({
+                    type: 'START_MOBILE_CHALLENGE',
+                    team: teamName,
+                    questions: qPool
+                });
+            }, 500);
+
+            window.open(mobileUrl, '_blank', 'width=420,height=800');
+        }
+
+        function copyLink() {
+            const input = document.getElementById('generatedLinkInput');
+            input.select();
+            document.execCommand('copy');
+            alert('تم نسخ الرابط بنجاح!');
+        }
+
+        gameChannel.onmessage = (event) => {
+            if (event.data.type === 'MOBILE_SUBMIT_SCORE') {
+                const { team, correctCount, wrongCount, timeSpent } = event.data;
+                const feed = document.getElementById('mobileScoreFeed');
+                if (feed.innerText.includes('لا توجد نتائج')) feed.innerHTML = '';
+                
+                feed.innerHTML += `
+                    <div style="background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; margin-bottom:6px; border:1px solid rgba(56,189,248,0.3);">
+                        <b>${team}:</b> ✅ ${correctCount} صح | ❌ ${wrongCount} غلط | ⏱️ ${timeSpent}ث
+                    </div>
+                `;
+            }
+        };
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 90; // 90 ثانية (دقيقة ونص)
+            document.getElementById('timer').innerText = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    playAlarmSound();
+                    alert("انتهى الوقت (90 ثانية)! يتغير اللاعب الآن.");
+                    document.getElementById('startScreen').style.display = 'flex';
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const qEl = document.getElementById('questionText');
+            document.getElementById('feedbackText').innerText = '';
+            
+            if (currentIndex >= activeQuestions.length) {
+                qEl.innerText = "انتهت الأسئلة بنجاح!";
+                clearInterval(timerInterval);
+                return;
+            }
+            
+            qEl.innerText = activeQuestions[currentIndex].text;
+        }
+
+        function checkAnswer(userAns) {
+            if (currentIndex >= activeQuestions.length) return;
+            const currentQ = activeQuestions[currentIndex];
+            const feedbackEl = document.getElementById('feedbackText');
+            
+            if (userAns === currentQ.ans) {
+                score++;
+                document.getElementById('score').innerText = score;
+                feedbackEl.className = "feedback correct";
+                feedbackEl.innerText = "إجابة صحيحة! 🎯";
+            } else {
+                feedbackEl.className = "feedback incorrect";
+                feedbackEl.innerText = "إجابة خاطئة! ❌";
+            }
+
+            setTimeout(() => { nextQuestion(); }, 400);
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            showQuestion();
+        }
+
+        function playerFailed() {
+            clearInterval(timerInterval);
+            alert("خطأ! يطلع اللاعب ويجهز اللي بعده 🔄");
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
